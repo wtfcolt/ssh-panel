@@ -1440,3 +1440,4 @@ Prioritize reliability, security, low resource consumption, and ease of use.
 Keep the architecture modular and extensible. Additional monitoring capabilities and management features should be easy to introduce later.
 
 
+- note, you can add localhost for testing, as well as 'ssh server' to connect to my remote server, and 'ssh tvpc' to connect to my tv-pc for nodes to display
