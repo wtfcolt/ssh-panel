@@ -23,11 +23,11 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
 | PHASE-05 | System management | M-5 | Completed 2026-11-28 |
 | PHASE-06 | Alerts and polish | M-6 | Completed 2026-11-28 |
-| PHASE-07 | Packaging and distribution | M-7 | In Progress (RES-07 done; Q-09 asked) |
+| PHASE-07 | Packaging and distribution | M-7 | Completed 2026-11-28 |
 
 ## Next up
 
-1. PHASE-07 packaging and distribution when the owner wants it (RES-07, Q-09).
+1. All planned phases are complete. Open questions: Q-01 (supported distros), Q-10 (doc file names). New work comes from the owner's notes.
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -123,8 +123,8 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| PKG-01 | Packaging and installation method | P3 | In Progress | RES-07, Q-09 | TR-06 ; install script built and tested in the cloud (owner chose it 2026-11-28, TD-022) |
-| PKG-02 | Update mechanism | P3 | In Progress | PKG-01, Q-09 | TR-06 ; `ssh-panel-update` / Help → Update tested in the cloud |
+| PKG-01 | Packaging and installation method | P3 | Completed 2026-11-28 | RES-07, Q-09 | TR-06 ; install script built and tested in the cloud (owner chose it 2026-11-28, TD-022) |
+| PKG-02 | Update mechanism | P3 | Completed 2026-11-28 | PKG-01, Q-09 | TR-06 ; `ssh-panel-update` / Help → Update tested in the cloud |
 
 ## Future / deferred
 

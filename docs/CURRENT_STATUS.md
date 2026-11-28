@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Monitoring, history, terminals, management and alerts work (M-2..M-6) |
-| **Phase** | PHASE-01..06 completed; PHASE-07 packaging next when the owner wants it |
-| **Latest milestone** | M-5 System management and M-6 Alerts and polish (2026-11-28) |
+| **Status** | Version 0.1.0 installed on the developer desktop; all roadmap phases complete (M-0..M-7) |
+| **Phase** | PHASE-00..07 completed; no phase in progress |
+| **Latest milestone** | M-7 Packaged and installable (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
 ## Completed
@@ -37,12 +37,12 @@
 
 ## Outstanding
 
-- **Owner input:** Q-01 (confirm the three machines are enough), Q-09 (distribution, low priority), Q-10 (doc file names) in [`_notes_from_dev.md`](_notes_from_dev.md).
+- **Owner input:** Q-01 (confirm the three machines are enough), Q-10 (doc file names) in [`_notes_from_dev.md`](_notes_from_dev.md).
 - **Research:** RES-06 completed; RES-07/08 open; RES-09 deferred.
 
 ## Upcoming priorities
 
-1. PHASE-07 packaging and distribution (RES-07, Q-09) when the owner wants it.
+1. None planned. Open questions Q-01, Q-10; new work from the owner's notes.
 
 ## Major outstanding issues
 
@@ -50,6 +50,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-11-28: Phase 7 packaging: `scripts/install.sh`, menu entry, `ssh-panel-update`; version 0.1.0 installed on the desktop.
 - 2026-11-28: Phase 5 management (MGMT-01..04) and Phase 6 alerts and polish (ALRT-01..07) implemented; GPL-3.0 license.
 - 2026-11-28: Phase 3 history (HIST-01..04, RES-05, TD-019) and Phase 4 terminal (TERM-01..04) implemented.
 - 2026-11-28: Phase 2 live monitoring implemented (MON-01..09).
@@ -59,7 +60,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Key facts for a new session
 
-- Run: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`, then `.venv/bin/ssh-panel`, `.venv/bin/pytest`, `.venv/bin/ruff check src tests`.
+- Install: `./scripts/install.sh` (user-level; update with `ssh-panel-update`). Dev run: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`, then `.venv/bin/ssh-panel`, `.venv/bin/pytest`, `.venv/bin/ruff check src tests`.
 - Test machines: localhost (local), `ssh server`, `ssh tvpc` (aliases on the developer's desktop only). See [`testing/TEST_ENVIRONMENT.md`](testing/TEST_ENVIRONMENT.md); cloud sessions can use a local sshd.
 - Approved stack: PySide6, asyncssh (with `bcrypt` extra) for monitoring, system `ssh` in QTermWidget for terminals, batched `/proc` collection, one asyncio worker thread, JSON config, host keys from known_hosts (ADR 0001).
 - History defaults: 2 s poll, 24 h raw, 30 d 1-minute, 365 d 15-minute (TD-019). History is in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
