@@ -6,7 +6,7 @@ A Python desktop application for monitoring and managing multiple Linux machines
 
 ## Running from source
 
-Needs Linux with Python 3.11+ (glibc 2.34+ for the PySide6 wheels).
+Needs Linux with Python 3.11+ (glibc 2.34+ for the PySide6 wheels). On Ubuntu, Debian and Linux Mint, install the venv module first: `sudo apt install python3-venv`.
 
 ```sh
 python3 -m venv .venv
