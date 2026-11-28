@@ -9,7 +9,9 @@ from PySide6.QtWidgets import QLabel, QMainWindow, QMessageBox, QTabWidget
 
 from ssh_panel import __version__
 from ssh_panel.config.models import ConfigError, Machine
+from ssh_panel.config.settings import AppSettings
 from ssh_panel.config.store import ConfigStore
+from ssh_panel.history.store import Retention
 from ssh_panel.monitoring.models import Health
 from ssh_panel.ui.dashboard import OverviewPage
 from ssh_panel.ui.dialogs import (
@@ -19,6 +21,7 @@ from ssh_panel.ui.dialogs import (
     review_host_key,
 )
 from ssh_panel.ui.machine_view import MachineView
+from ssh_panel.ui.settings_dialog import SettingsDialog
 from ssh_panel.ui.state import MachineState
 from ssh_panel.ui.terminal_page import TerminalPage
 from ssh_panel.ui.theme import COLORS
@@ -33,14 +36,21 @@ class MainWindow(QMainWindow):
         service=None,
         store: ConfigStore | None = None,
         config_error: str | None = None,
+        history=None,
+        settings=None,
+        settings_store=None,
     ) -> None:
         super().__init__()
         self.setWindowTitle(f"ssh-panel {__version__}")
         self.resize(1200, 780)
         self.service = service
         self.store = store
+        self.history = history
+        self.settings = settings or AppSettings()
+        self.settings_store = settings_store
         self.states: dict[str, MachineState] = {}
         self.views: dict[str, MachineView] = {}
+        self._series_requests: dict[int, float] = {}
 
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
@@ -49,6 +59,7 @@ class MainWindow(QMainWindow):
         self.overview.action_requested.connect(self.handle_action)
         self.tabs.addTab(self.overview, "Overview")
         self.terminals = TerminalPage()
+        self.terminals.external_command = self.settings.external_terminal
         self.tabs.addTab(self.terminals, "Terminals")
         self.setCentralWidget(self.tabs)
 
@@ -58,6 +69,10 @@ class MainWindow(QMainWindow):
         self.statusBar().addWidget(self.config_note)
         self._build_menus()
 
+        if history is not None:
+            history.series_ready.connect(self._on_series)
+            history.disks_ready.connect(self._on_disks)
+            history.latest_ready.connect(self._on_latest)
         if service is not None:
             service.snapshot.connect(self._on_snapshot)
             service.static_info.connect(self._on_static)
@@ -73,6 +88,10 @@ class MainWindow(QMainWindow):
         manage.setShortcut(QKeySequence("Ctrl+M"))
         manage.triggered.connect(self.manage_machines)
         machines.addAction(manage)
+        settings = QAction("&Settings…", self)
+        settings.setShortcut(QKeySequence("Ctrl+,"))
+        settings.triggered.connect(self.edit_settings)
+        machines.addAction(settings)
         machines.addSeparator()
         quit_action = QAction("&Quit", self)
         quit_action.setShortcut(QKeySequence.StandardKey.Quit)
@@ -121,6 +140,8 @@ class MainWindow(QMainWindow):
             view.action_requested.connect(self.handle_action)
             view.terminal_requested.connect(self.open_terminal)
             view.external_terminal_requested.connect(self.open_external_terminal)
+            view.history.series_requested.connect(self._request_series)
+            view.history.disks_requested.connect(self._request_disks)
             self.views[machine_id] = view
             self.tabs.addTab(view, state.machine.name)
         if focus:
@@ -148,6 +169,51 @@ class MainWindow(QMainWindow):
         state = self.states.get(machine_id)
         if state is not None:
             self.terminals.open_external(state.machine)
+
+    def edit_settings(self) -> None:
+        dlg = SettingsDialog(self.settings, self)
+        if not dlg.exec():
+            return
+        try:
+            if self.settings_store is not None:
+                self.settings_store.save(dlg.settings)
+        except (ConfigError, OSError) as exc:
+            QMessageBox.critical(self, "Could not save", str(exc))
+            return
+        self.settings = dlg.settings
+        self.terminals.external_command = self.settings.external_terminal
+        if self.service is not None:
+            self.service.interval = self.settings.poll_interval_s
+        if self.history is not None:
+            self.history.set_retention(retention_from(self.settings))
+
+    # ---- history -------------------------------------------------------------------------
+
+    def _request_series(self, machine_id: str, window_s: float) -> None:
+        if self.history is not None:
+            self._series_requests[self.history.request_series(machine_id, window_s)] = window_s
+
+    def _request_disks(self, machine_id: str, window_s: float) -> None:
+        if self.history is not None:
+            self.history.request_disks(machine_id, window_s)
+
+    def _on_series(self, request_id: int, machine_id: str, series) -> None:
+        window_s = self._series_requests.pop(request_id, None)
+        view = self.views.get(machine_id)
+        if view is not None and window_s == view.history.window_s:
+            view.history.set_series(series)
+
+    def _on_disks(self, _request_id: int, machine_id: str, disks) -> None:
+        view = self.views.get(machine_id)
+        if view is not None:
+            view.history.set_disks(disks)
+
+    def _on_latest(self, latest: dict) -> None:
+        for machine_id, values in latest.items():
+            state = self.states.get(machine_id)
+            if state is not None and state.snapshot is None:
+                state.last_known = values
+                self._refresh(machine_id)
 
     def manage_machines(self) -> None:
         dlg = ManageMachinesDialog([s.machine for s in self.states.values()], self)
@@ -225,4 +291,12 @@ class MainWindow(QMainWindow):
         self.terminals.close_all()
         if self.service is not None:
             self.service.stop()
+        if self.history is not None:
+            self.history.stop()
         super().closeEvent(event)
+
+
+def retention_from(settings: AppSettings) -> Retention:
+    return Retention(
+        settings.history_raw_hours, settings.history_minute_days, settings.history_quarter_days
+    )

@@ -28,6 +28,7 @@ class TerminalPage(QWidget):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.machines: list[Machine] = []
+        self.external_command = ""  # user setting; empty means auto-detect
         self.picker = QComboBox()
         self.picker.setMinimumWidth(220)
         new = QPushButton("New terminal")
@@ -119,7 +120,7 @@ class TerminalPage(QWidget):
         if machine is None:
             return
         try:
-            open_external(machine)
+            open_external(machine, self.external_command)
         except NoTerminalFound as exc:
             QMessageBox.warning(self, "External terminal", str(exc))
 

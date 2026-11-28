@@ -106,3 +106,27 @@ def test_manage_dialog_allows_only_one_local():
     add = MachineDialog(allow_local=not dlg._has_local())
     kinds = [MachineKind(add.kind.itemData(i)) for i in range(add.kind.count())]
     assert kinds == [MachineKind.SSH]
+
+
+def test_history_tab_charts_recorded_samples(tmp_path):
+    app = _app()
+    window = build_window(AppPaths(config_dir=tmp_path, data_dir=tmp_path))
+    window.service.interval = 0.2
+    window.show()
+    try:
+        view = window.views["local"]
+        window.tabs.setCurrentWidget(view)
+        view.sections.setCurrentWidget(view.history)
+        # Live polls are recorded, then the visible History tab charts them.
+        assert pump(app, lambda: window.states["local"].snapshot is not None)
+        assert pump(
+            app,
+            lambda: (window.history.flush(), view.history.refresh(), view.history.cpu.has_data())[
+                2
+            ],
+        )
+        assert pump(app, lambda: view.history.disk.has_data())
+        assert view.history.mem.has_data()
+    finally:
+        window.close()
+    assert any(tmp_path.rglob("history.sqlite3"))

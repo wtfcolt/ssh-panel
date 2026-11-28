@@ -228,8 +228,8 @@ class _MachineWorker:
             self._emit_status(MachineStatus(Health.STOPPED, f"Internal error: {exc}"))
 
     async def _poll_forever(self) -> None:
-        interval = self.service.interval
         while True:
+            interval = self.service.interval  # may be changed from Settings at any time
             started = time.monotonic()
             snap = await asyncio.wait_for(self._collector.collect(), max(10.0, interval * 3))
             self.service.snapshot.emit(self.id, snap)

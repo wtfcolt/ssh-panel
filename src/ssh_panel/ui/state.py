@@ -14,6 +14,7 @@ class MachineState:
     status: MachineStatus = field(default_factory=lambda: MachineStatus(Health.CONNECTING))
     static: StaticInfo | None = None
     snapshot: Snapshot | None = None  # last known values, kept while disconnected
+    last_known: dict | None = None  # newest stored sample from a previous run (HIST-04)
 
     @property
     def online(self) -> bool:

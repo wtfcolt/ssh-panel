@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFrame,
@@ -98,9 +100,17 @@ class MachineCard(QFrame):
         snap = state.snapshot
         stale = not state.online and snap is not None
         if snap is None:
-            for bar in (self.cpu, self.mem, self.disk):
-                bar.set_value(None)
-            self.details.setText("No data yet")
+            last = state.last_known
+            if last:
+                self.cpu.set_value(last.get("cpu"))
+                self.mem.set_value(last.get("mem_pct"))
+                self.disk.set_value(last.get("disk_pct"))
+                seen = time.strftime("%Y-%m-%d %H:%M", time.localtime(last["ts"]))
+                self.details.setText(f"<i>Last known values from {seen} (not live)</i>")
+            else:
+                for bar in (self.cpu, self.mem, self.disk):
+                    bar.set_value(None)
+                self.details.setText("No data yet")
         else:
             self.cpu.set_value(snap.cpu_percent)
             self.mem.set_value(

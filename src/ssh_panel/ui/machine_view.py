@@ -25,6 +25,7 @@ from ssh_panel.config.models import MachineKind
 from ssh_panel.monitoring.models import Health, ProcessInfo
 from ssh_panel.ui import format as fmt
 from ssh_panel.ui.dashboard import ACTION_LABELS
+from ssh_panel.ui.history_view import HistoryView
 from ssh_panel.ui.state import MachineState
 from ssh_panel.ui.theme import COLORS
 from ssh_panel.ui.widgets import StatusBadge, UsageBar
@@ -191,7 +192,9 @@ class MachineView(QWidget):
         self.disks = _table(["Mount", "Device", "Type", "Size", "Used", "Free", "Use"])
         self.network = _table(["Interface", "Download", "Upload", "Received", "Sent"])
         self.processes = ProcessTable()
+        self.history = HistoryView(self.machine_id)
         self.sections = QTabWidget()
+        self.sections.addTab(self.history, "History")
         self.sections.addTab(self.disks, "Storage")
         self.sections.addTab(self.network, "Network")
         self.sections.addTab(self.processes, "Processes")

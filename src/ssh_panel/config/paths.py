@@ -32,3 +32,11 @@ class AppPaths:
     @property
     def machines_file(self) -> Path:
         return self.config_dir / "machines.json"
+
+    @property
+    def settings_file(self) -> Path:
+        return self.config_dir / "settings.json"
+
+    @property
+    def history_file(self) -> Path:
+        return self.data_dir / "history.sqlite3"

@@ -5,29 +5,51 @@ from __future__ import annotations
 import logging
 import sys
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config import AppPaths, ConfigError, ConfigStore
+from ssh_panel.config.settings import AppSettings, SettingsStore
 from ssh_panel.config.store import default_machines
 from ssh_panel.connections.hostkeys import HostKeyStore
+from ssh_panel.history.store import HistoryStore
 from ssh_panel.monitoring.service import MonitorService
-from ssh_panel.ui.main_window import MainWindow
+from ssh_panel.ui.main_window import MainWindow, retention_from
 from ssh_panel.ui.theme import apply_dark_theme
 
 
 def build_window(paths: AppPaths | None = None, start_monitoring: bool = True) -> MainWindow:
     paths = paths or AppPaths.default()
     store = ConfigStore(paths.machines_file)
-    error = None
+    settings_store = SettingsStore(paths.settings_file)
+    errors = []
     try:
         machines = store.load_machines()
     except ConfigError as exc:
         # Show the problem instead of crashing or overwriting the user's file.
-        error = f"Configuration problem: {exc}"
+        errors.append(f"Configuration problem: {exc}")
         machines = default_machines()
-    service = MonitorService(HostKeyStore())
-    window = MainWindow(machines, service=service, store=store, config_error=error)
+    try:
+        settings = settings_store.load()
+    except ConfigError as exc:
+        errors.append(f"Settings problem (using defaults): {exc}")
+        settings = AppSettings()
+    service = MonitorService(HostKeyStore(), interval=settings.poll_interval_s)
+    history = HistoryStore(paths.history_file, retention_from(settings))
+    # record() is thread-safe and only enqueues, so call it directly on the worker thread.
+    service.snapshot.connect(history.record, Qt.ConnectionType.DirectConnection)
+    window = MainWindow(
+        machines,
+        service=service,
+        store=store,
+        config_error="  ".join(errors) or None,
+        history=history,
+        settings=settings,
+        settings_store=settings_store,
+    )
     if start_monitoring:
+        history.start()
+        history.request_latest()
         service.start(machines)
     return window
 
