@@ -123,7 +123,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| PKG-01 | Packaging and installation method | P3 | In Progress | RES-07, Q-09 | TR-06 ; install script built and tested in the cloud (recommended option; owner choice pending) |
+| PKG-01 | Packaging and installation method | P3 | In Progress | RES-07, Q-09 | TR-06 ; install script built and tested in the cloud (owner chose it 2026-11-28, TD-022) |
 | PKG-02 | Update mechanism | P3 | In Progress | PKG-01, Q-09 | TR-06 ; `ssh-panel-update` / Help → Update tested in the cloud |
 
 ## Future / deferred

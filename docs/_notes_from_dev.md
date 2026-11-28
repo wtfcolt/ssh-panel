@@ -91,10 +91,6 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ### Q-02: How should remote metrics be retrieved efficiently? (researched, approve with FND-01)
 - [RES-02](research/RES-02-remote-metrics.md): one batched `sh -s` script per poll over a persistent connection, reading `/proc` and `df`. Measured about 12 ms of remote CPU and 4 KB per poll; at a 2 s interval about 0.6 % of one core. Part of the FND-01 proposal (TD-014).
 
-### Q-09: How should updates and distribution be handled? **NEEDS MY INPUT** (low priority)
-- **Suggestion:** Run from source for personal use until M-6, then decide on packaging (RES-07).
-- **Research update (RES-07, 2026-11-28):** recommend a user-level install script (venv in `~/.local/share/ssh-panel`, launcher, menu entry; updates via `git pull` without re-downloading Qt). Asked on a decision card.
-
 ### Q-10: Confirm documentation file names (from N-001 vs this inbox's header). **NEEDS MY INPUT**
 - **Conflict:** The setup template (N-001) asked for root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` and `docs/CURRENT_STATE.md`. This inbox's header uses `docs/_notes_from_dev.md`, `docs/_notes_processed.md`, and `CURRENT_STATUS.md`.
 - **What was done:** Kept this inbox's names, since the file already existed and the template says to adapt to existing structure (TD-011, proposed). Say if you want the template's names instead; renaming is quick.

@@ -85,3 +85,8 @@ Proposed 2026-11-28 from research RES-01..04. Full reasoning, measurements, and 
 
 - **Alerts:** desktop notifications only (freedesktop notifications through Qt's tray icon); thresholds evaluated on the GUI side from snapshots already collected (no extra remote load). Defaults: CPU > 90 % for 5 min, memory > 90 %, any disk > 90 %, offline and back online.
 - **License:** GPL-3.0, compatible with QTermWidget (RISK-06).
+
+### TD-022: Installation and updates (Approved 2026-11-28, Q-09, RES-07)
+
+- **Decision:** a user-level install script, no root: venv in `$XDG_DATA_HOME/ssh-panel/venv`, `~/.local/bin/ssh-panel` and `ssh-panel-update`, a menu entry and icon. Updates run `git pull --ff-only` in the checkout and reinstall the app; Qt downloads again only when its pinned version changes. pip runs with no timeout (slow links). Help → Update runs the same update in an embedded terminal.
+- **Why:** the owner's internet is slow and a bundle (AppImage, .deb) re-downloads about 200 MB per update; Flatpak/Snap sandboxes conflict with ssh, `~/.ssh`, the agent and terminals.

@@ -104,6 +104,20 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 
 ---
 
+## Q-09: Updates and distribution
+
+- **Processed:** 2026-11-28
+- **Original:** see below. After RES-07 the owner was asked "How should ssh-panel be installed and updated on your desktop?" with options install script (recommended), single-file AppImage, .deb package.
+- **Answer:** "Install script (recommended)" on the decision card.
+- **Docs updated:** TD-022, RES-07, README (Installing), roadmap PKG-01/02, TR-06.
+- **Disposition:** Approved and implemented: `scripts/install.sh` (user-level venv, launcher, menu entry, icon), `ssh-panel-update` and Help → Update.
+
+### Q-09: How should updates and distribution be handled? **NEEDS MY INPUT** (low priority)
+- **Suggestion:** Run from source for personal use until M-6, then decide on packaging (RES-07).
+- **Research update (RES-07, 2026-11-28):** recommend a user-level install script (venv in `~/.local/share/ssh-panel`, launcher, menu entry; updates via `git pull` without re-downloading Qt). Asked on a decision card.
+
+---
+
 ## Appendix A: N-001: General software development repository, initial setup
 
 <details>

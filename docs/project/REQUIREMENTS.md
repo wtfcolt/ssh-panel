@@ -136,7 +136,7 @@ The notes say "Investigate adding" for this whole section.
 | TR-03 | Windows compatibility is not an initial requirement. | Confirmed |
 | TR-04 | GUI framework: PySide6 preferred; confirm during research. | Confirmed preference, pending research (RES-01) |
 | TR-05 | Supported Linux distributions and versions (desktop and monitored machines). | Open (Q-01) |
-| TR-06 | Application updates and distribution method. | Open (Q-09) |
+| TR-06 | Application updates and distribution method. | Decided: install script and `ssh-panel-update` (TD-022) |
 
 ## User experience requirements (UX)
 
