@@ -114,6 +114,8 @@ def test_parse_services():
     assert "getty@.service" not in svcs  # templates are not services you can start
     assert svcs["ssh.service"].name == "ssh"
     assert "systemd was not found" in c.parse_services(c.NO_SYSTEMD + "\n")
+    container = "@@ssh-panel:units\nSystem has not been booted with systemd as init system (PID 1). Can't operate.\nFailed to connect to bus: Host is down\n@@ssh-panel:files\nssh.service enabled enabled\n"
+    assert "not running" in c.parse_services(container)
 
 
 def test_parse_service_action():
@@ -366,3 +368,54 @@ def test_machine_view_management_sections(qapp, monkeypatch):
     assert "exit status 0" in view.commands.info.text()
     assert not any("sudo" in s for s in fake.scripts)  # the app itself never runs sudo
     view.close()
+
+
+# ---- optional: read-only checks against a real machine -----------------------------------
+
+
+@pytest.mark.sshd
+@pytest.mark.skipif(
+    not os.environ.get("SSH_PANEL_TEST_HOST"),
+    reason="set SSH_PANEL_TEST_HOST to an ~/.ssh/config alias of a real sshd",
+)
+def test_real_sshd_services_logs_and_diagnostics(monkeypatch, tmp_path):
+    """Read-only: lists services, reads recent logs, runs the connection check. Starts,
+    stops, or kills nothing. SSH_PANEL_TEST_HOST=server pytest -m sshd -s"""
+    from conftest import REAL_ENV, REAL_HOME
+    from ssh_panel.connections import HostKeyStore, SSHConnection
+    from ssh_panel.connections.diagnostics import FAIL, diagnose, report_text
+
+    monkeypatch.setenv("HOME", str(REAL_HOME))
+    if REAL_ENV.get("SSH_AUTH_SOCK"):
+        monkeypatch.setenv("SSH_AUTH_SOCK", REAL_ENV["SSH_AUTH_SOCK"])
+    store = HostKeyStore(write_file=tmp_path / "known_hosts")  # never writes to ~/.ssh
+    host = os.environ["SSH_PANEL_TEST_HOST"]
+    machine = Machine(name="real", host=host)
+
+    async def main():
+        conn = SSHConnection(machine, store)
+        await conn.connect()
+        try:
+            res = await conn.run("sh -s", input=c.SERVICES_SCRIPT)
+            services = c.parse_services(res.stdout)
+            assert isinstance(services, list) and services, res.stdout[:500]
+            running = [s for s in services if s.sub == "running"]
+            assert running and all(c.valid_unit(s.unit) for s in services)
+            res = await conn.run("sh -s", input=c.journal_script(None, None, 20))
+            logs = c.parse_journal(res.stdout, res.stderr)
+            assert not isinstance(logs, str), logs
+            entries, note = logs
+            res = await conn.run("sh -s", input=c.journal_script(running[0].unit, 3, 5))
+            assert not isinstance(c.parse_journal(res.stdout, res.stderr), str)
+            print(
+                f"\n{host}: {len(services)} services, {len(running)} running, "
+                f"{sum(s.active == 'failed' for s in services)} failed; "
+                f"{len(entries)} log entries{'; ' + note if note else ''}"
+            )
+        finally:
+            await conn.close()
+        steps = await diagnose(machine, store, lambda s: None)
+        print(report_text(machine, steps))
+        assert not any(s.status == FAIL for s in steps)
+
+    asyncio.run(main())

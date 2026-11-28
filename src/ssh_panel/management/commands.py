@@ -152,6 +152,12 @@ def parse_services(stdout: str) -> list[ServiceInfo] | str:
     sections = split_sections(stdout)
     if "units" not in sections:
         return stdout.strip()[:300] or "No output from systemctl"
+    units = sections["units"]
+    if "has not been booted with systemd" in units or "Failed to connect to bus" in units:
+        return (
+            "systemd is installed but not running on this machine (for example inside a "
+            "container), so services cannot be listed."
+        )
     file_state: dict[str, str] = {}
     for line in sections.get("files", "").splitlines():
         parts = line.split()
