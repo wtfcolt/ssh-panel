@@ -17,7 +17,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
-| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (all tasks done; window on a real display to confirm) |
+| PHASE-01 | Foundation: research, architecture, project setup | M-1 | Completed 2026-11-28 |
 | PHASE-02 | Monitoring | M-2 | Not Started (architecture approved) |
 | PHASE-03 | Historical data | M-3 | Not Started |
 | PHASE-04 | Terminal | M-4 | Not Started |
@@ -27,9 +27,8 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 ## Next up
 
-1. Confirm the window opens on the developer's real display after `sudo apt install libxcb-cursor0`, which completes M-1.
-2. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
-3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
+1. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
+2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
 

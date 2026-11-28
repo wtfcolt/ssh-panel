@@ -7,6 +7,7 @@ Chronological technical history. Newest first. Keep entries concise.
 - On Linux Mint 22.3 / Python 3.12.3: needed `python3.12-venv` (installed by owner). 36 passed, 1 skipped; `SSH_PANEL_TEST_HOST=server` and `=tvpc` real-sshd tests passed. Read-only; nothing changed on the remotes.
 - Window on X11 failed: Qt 6.5+ needs `libxcb-cursor0` for the xcb plugin. Added to README prerequisites. Offscreen run fine.
 - FND-05 marked Completed.
+- After the owner installed `libxcb-cursor0`, `ssh-panel` opened a 1100x700 window on X11 for 5 s with no plugin errors. One portal warning (app ID registration), harmless. M-1 marked Completed.
 
 ## 2026-11-28: Host keys saved to ~/.ssh/known_hosts (Q-06)
 

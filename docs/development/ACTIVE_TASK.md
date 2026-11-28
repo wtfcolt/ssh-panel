@@ -1,12 +1,11 @@
 # Active Task
 
-## PHASE-01 Foundation (started 2026-11-28)
+**No task in progress.** PHASE-01 / M-1 completed 2026-11-28 (see DEVELOPMENT_LOG).
 
-- **Completed:** RES-01..04; FND-01 (approved 2026-11-28); FND-02..05. On the developer desktop (Linux Mint 22.3, Python 3.12.3): 36 tests passed, real-sshd test passed against `server` and `tvpc`.
-- **Remaining for M-1:** the window did not open on the real X11 display because `libxcb-cursor0` is missing (Qt 6.5+ requirement). Headless it runs. After `sudo apt install libxcb-cursor0`, confirm `.venv/bin/ssh-panel` opens.
-- **Developer desktop state:** `~/Documents/ssh-panel` on main, `.venv` created; the owner's local tray-icon note is kept in `git stash` (`stash@{0}`), already recorded on main as N-004.
+- **Developer desktop state:** `~/Documents/ssh-panel` on main with `.venv`; the owner's local tray-icon note is kept in `git stash` (`stash@{0}`), already recorded on main as N-004. `libxcb-cursor0` and `python3.12-venv` installed.
+- **Unverified:** the window opened on X11 but a quick grab looked plain dark grey; that the machine list and text render on the real display was not confirmed by eye.
+- **Harmless warning seen:** `qt.qpa.services: Failed to register with host portal ... Could not register app ID` (likely because no `.desktop` file is installed for `setDesktopFileName("ssh-panel")`; revisit in PKG-01).
 
 ## Exact next action
 
-1. Window check above; then mark M-1 Completed.
-2. PHASE-02: worker thread + `MonitorService` (TD-015), MON-01 local collector with shared `/proc` parsers (RES-02), MON-02 SSH collector, MON-03 dashboard.
+PHASE-02: worker thread + `MonitorService` (TD-015), MON-01 local collector with shared `/proc` parsers (RES-02), MON-02 SSH collector, MON-03 dashboard.

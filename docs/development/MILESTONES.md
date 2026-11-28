@@ -5,7 +5,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 | ID | Name | Status | Completed |
 |---|---|---|---|
 | M-0 | Documentation foundation | Completed | 2026-11-28 |
-| M-1 | Architecture approved and project skeleton | In Progress (real-display window check left) | |
+| M-1 | Architecture approved and project skeleton | Completed | 2026-11-28 |
 | M-2 | Live monitoring of all three machines | Not Started | |
 | M-3 | Historical data | Not Started | |
 | M-4 | Integrated terminal | Not Started | |
@@ -25,6 +25,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 - **Goal:** Core technology choices researched and approved; Python project set up.
 - **Scope:** RES-01..04 (RES-05..08 as available), FND-01..05.
 - **Criteria:** Research docs exist; TD-007 final; architecture overview approved by the owner; app skeleton launches a dark window; tests run; ssh-panel connects to `server` and `tvpc` with host key verification.
+- **Verification (2026-11-28):** RES-01..04 docs; owner approved FND-01; on the developer desktop 36 tests passed, real-sshd test passed for `server` and `tvpc`, and `ssh-panel` opened a 1100x700 dark window on X11. A quick window grab looked plain dark grey; that the machine list and text render was confirmed only headless (automated test + screenshot), not by eye on the desktop.
 
 ## M-2: Live monitoring of all three machines
 

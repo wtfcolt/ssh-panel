@@ -8,8 +8,8 @@
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
 | **Status** | Phase 1 foundation built: app skeleton, config storage, tests, SSH connection core |
-| **Phase** | PHASE-01 done except a real-display window check; PHASE-02 Monitoring next |
-| **Latest milestone** | M-0 Documentation foundation (2026-11-28); M-1 in progress |
+| **Phase** | PHASE-01 completed; PHASE-02 Monitoring next |
+| **Latest milestone** | M-1 Architecture approved and project skeleton (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
 ## Completed
@@ -26,14 +26,13 @@
 
 | Item | State |
 |---|---|
-| Dark main window listing machines | Implemented; automated test passed; runs headless on the developer desktop. On the real X11 display it failed until `libxcb-cursor0` is installed (system package); recheck pending. |
+| Dark main window listing machines | Implemented; automated test passed; runs headless on the developer desktop. Opens on the developer's X11 display (needs `libxcb-cursor0`); content seen by eye not yet confirmed. |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | Monitoring, dashboard, history, terminal, management, alerts | Not implemented |
 
 ## Outstanding
 
-- **Developer-desktop check:** install `libxcb-cursor0`, then confirm `.venv/bin/ssh-panel` opens its window. This completes M-1.
 - **Owner input:** Q-11 (license), Q-01 (confirm the three machines are enough), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
 - **Research not started:** RES-05..RES-09.
 
