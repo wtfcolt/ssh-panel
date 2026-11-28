@@ -4,7 +4,9 @@ Track known problems with: ID, description, severity, affected components, repro
 
 ## Open
 
-None. (FND-05 still needs verification on the real machines; tracked in the roadmap, not as an issue.)
+| ID | Description | Severity | Status |
+|---|---|---|---|
+| ISS-01 | Window does not open on X11 without the system package `libxcb-cursor0` (Qt 6.5+ xcb plugin requirement). Seen on Linux Mint 22.3. | Low (setup) | Documented in README; to be checked by packaging (PKG-01) |
 
 ## Risks to watch (not issues yet)
 

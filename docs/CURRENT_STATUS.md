@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
 | **Status** | Phase 1 foundation built: app skeleton, config storage, tests, SSH connection core |
-| **Phase** | PHASE-01 nearly done: FND-05 needs a check against `server`/`tvpc`; PHASE-02 Monitoring next |
+| **Phase** | PHASE-01 done except a real-display window check; PHASE-02 Monitoring next |
 | **Latest milestone** | M-0 Documentation foundation (2026-11-28); M-1 in progress |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
@@ -20,20 +20,20 @@
 - FND-02 project setup: `pyproject.toml`, `src/ssh_panel/`, ruff, `.gitignore`; dark window (verified headless).
 - FND-03 configuration: machines in `~/.config/ssh-panel/machines.json`, validated, secrets refused.
 - FND-04 tests: pytest, 36 pass + 1 optional real-sshd test (also passed against a local OpenSSH server).
-- FND-05 connection core (implemented and tested; real-machine check outstanding).
+- FND-05 connection core: verified against `server` and `tvpc` from the developer desktop (2026-11-28).
 
 ## Implementation state (precise)
 
 | Item | State |
 |---|---|
-| Dark main window listing machines | Implemented; automated test passed; screenshot checked headless. Not run on a real desktop display. |
+| Dark main window listing machines | Implemented; automated test passed; runs headless on the developer desktop. On the real X11 display it failed until `libxcb-cursor0` is installed (system package); recheck pending. |
 | Config load/save/validation | Implemented; automated tests passed |
-| SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed against in-process server; real-sshd test passed against a local OpenSSH sshd in the cloud container. **Not tested against `server` or `tvpc`.** |
+| SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | Monitoring, dashboard, history, terminal, management, alerts | Not implemented |
 
 ## Outstanding
 
-- **Developer-desktop check:** `SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd` and the same with `tvpc`. This completes FND-05 and M-1.
+- **Developer-desktop check:** install `libxcb-cursor0`, then confirm `.venv/bin/ssh-panel` opens its window. This completes M-1.
 - **Owner input:** Q-11 (license), Q-01 (confirm the three machines are enough), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
 - **Research not started:** RES-05..RES-09.
 

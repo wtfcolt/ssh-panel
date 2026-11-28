@@ -17,7 +17,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
-| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (FND-05 needs verification on `server`/`tvpc`) |
+| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (all tasks done; window on a real display to confirm) |
 | PHASE-02 | Monitoring | M-2 | Not Started (architecture approved) |
 | PHASE-03 | Historical data | M-3 | Not Started |
 | PHASE-04 | Terminal | M-4 | Not Started |
@@ -27,7 +27,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 ## Next up
 
-1. Verify FND-05 on the developer desktop against `server` and `tvpc` (`SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd`), which completes M-1.
+1. Confirm the window opens on the developer's real display after `sudo apt install libxcb-cursor0`, which completes M-1.
 2. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
 3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
@@ -65,7 +65,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Completed 2026-11-28 | FND-01 | `pyproject.toml`, `src/` layout, ruff, `.gitignore`; dark window verified headless (test + screenshot); run steps in README |
 | FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Completed 2026-11-28 | FND-01 | JSON store with validation and secret refusal; 14 tests pass |
 | FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Completed 2026-11-28 | FND-02 | pytest suite (37 tests, offscreen GUI, in-process SSH server, optional real-sshd test); `docs/testing/` updated |
-| FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | In Progress | FND-01, RES-03 | Implemented; mismatch refusal, reconnect, agent, passphrase, timeouts verified by tests and against a local OpenSSH sshd. **Not yet verified against `server` and `tvpc`** (unreachable from the cloud) |
+| FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | Completed 2026-11-28 | FND-01, RES-03 | Mismatch refusal, reconnect, agent, passphrase, timeouts verified by tests; real-sshd test passed against `server` and `tvpc` from the developer desktop (36 passed + sshd test) |
 
 ## PHASE-02: Monitoring
 
@@ -139,4 +139,4 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 - 2026-11-28: Roadmap created from developer notes.
 - 2026-11-28: RES-01..04 completed; FND-01 proposal written and approved by the owner.
 - 2026-11-28: ALRT-07 system tray added from note N-004 (idea, awaiting approval).
-- 2026-11-28: FND-02, FND-03, FND-04 completed; FND-05 implemented, awaiting verification on real machines.
+- 2026-11-28: FND-02..05 completed; FND-05 verified against `server` and `tvpc`.

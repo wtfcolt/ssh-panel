@@ -2,6 +2,12 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Verification on the developer desktop
+
+- On Linux Mint 22.3 / Python 3.12.3: needed `python3.12-venv` (installed by owner). 36 passed, 1 skipped; `SSH_PANEL_TEST_HOST=server` and `=tvpc` real-sshd tests passed. Read-only; nothing changed on the remotes.
+- Window on X11 failed: Qt 6.5+ needs `libxcb-cursor0` for the xcb plugin. Added to README prerequisites. Offscreen run fine.
+- FND-05 marked Completed.
+
 ## 2026-11-28: Host keys saved to ~/.ssh/known_hosts (Q-06)
 
 - Owner chose to share `~/.ssh/known_hosts` with their own ssh. `HostKeyStore` now appends accepted keys there, hashed (`|1|salt|hmac`); a test confirms `ssh-keygen -F` finds the entry. The unreleased ssh-panel-only known_hosts file was removed. 36 tests pass.
