@@ -12,6 +12,8 @@ From the developer notes (processed 2026-11-28):
 | Remote server | `ssh server` | Remote SSH collector and terminal |
 | TV-PC | `ssh tvpc` | Remote SSH collector and terminal |
 
+Observed 2026-11-28 (read-only): desktop Linux Mint 22.3 (Ubuntu noble base, Python 3.12.3); `server` Ubuntu 26.04.1 LTS (kernel 7.0.0-38-generic); `tvpc` Linux Mint 22.3 (kernel 7.0.0-42-generic). All use systemd; key-based SSH to both remotes works non-interactively.
+
 ### Notes and constraints
 
 - `server` and `tvpc` are SSH aliases, presumably defined in the developer's `~/.ssh/config` on their desktop. Their real hostnames, users, ports, and keys are **not recorded** in the repository and should not be. ssh-panel's own machine configuration (FR-MACH-04) asks for hostname, port, user, and key path, so whether ssh-panel should read `~/.ssh/config` aliases directly is an open design point (part of RES-03).
