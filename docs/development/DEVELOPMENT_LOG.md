@@ -2,6 +2,10 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Inbox note N-004 (system tray)
+
+- Found an uncommitted note in the developer's local inbox (tray icon). Recorded as N-004: UX-04 and ALRT-07, awaiting approval.
+
 ## 2026-11-28: Phase 1 foundation code (FND-02..05)
 
 - **Trigger:** Owner approved the architecture ("Approve, start building" on the decision card).

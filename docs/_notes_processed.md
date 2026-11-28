@@ -48,6 +48,15 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 - **Docs updated:** TD-007 and TD-012..018 set to Approved; ADR 0001 Approved; roadmap FND-01 Completed; architecture overview.
 - **Disposition:** Approved; FND-02..05 implemented the same day.
 
+
+## N-004: Minimize to the system tray
+
+- **Processed:** 2026-11-28
+- **Original:** "id like it to be able to be minimized to the taskbar icons on the bottom right of linux if possible" (added to the inbox on the developer's desktop; recorded here by Claude).
+- **Interpretation:** A feature idea: a system-tray (notification-area) icon so the app can be minimized there. "If possible" means desktop support should be checked first.
+- **Docs updated:** `project/REQUIREMENTS.md` (UX-04, Proposed), `development/MASTER_ROADMAP.md` (ALRT-07).
+- **Conflicts / dependencies:** Fits Phase 6 with desktop notifications (ALRT-02). Running in the tray implies monitoring continues while the window is hidden, which relates to Q-04 (collect history only while the app runs?).
+- **Disposition:** Added to roadmap; awaiting approval (not authorized for implementation yet).
 ---
 
 # Appendix: original note text (verbatim)

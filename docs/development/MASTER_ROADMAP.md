@@ -118,6 +118,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | ALRT-04 | Error handling and connection diagnostics | P2 | Awaiting Approval | MON-05 | NFR-06 |
 | ALRT-05 | Comprehensive testing pass against all three machines | P1 | Awaiting Approval | All above | Testing docs updated |
 | ALRT-06 | Config and layout backup/export | P3 | Awaiting Clarification | Q-08 | FR-MACH-05 |
+| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | Awaiting Approval | MON-03 | UX-04 |
 
 ## PHASE-07: Packaging and distribution
 
@@ -137,4 +138,5 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 - 2026-11-28: Roadmap created from developer notes.
 - 2026-11-28: RES-01..04 completed; FND-01 proposal written and approved by the owner.
+- 2026-11-28: ALRT-07 system tray added from note N-004 (idea, awaiting approval).
 - 2026-11-28: FND-02, FND-03, FND-04 completed; FND-05 implemented, awaiting verification on real machines.

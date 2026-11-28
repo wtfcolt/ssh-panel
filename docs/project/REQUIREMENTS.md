@@ -145,7 +145,9 @@ The notes say "Investigate adding" for this whole section.
 | UX-01 | Dark visual theme. | Confirmed |
 | UX-02 | Modern, polished desktop interface. | Confirmed |
 | UX-03 | Destructive actions (kill process, stop service, etc.) require confirmation. | Confirmed |
+| UX-04 | Can be minimized to the system tray (notification-area icons at the bottom right of the Linux desktop), if possible. | Proposed (N-004) |
 
 ## Change history
 
 - 2026-11-28: Initial requirements captured from developer notes.
+- 2026-11-28: UX-04 system tray added from note N-004.
