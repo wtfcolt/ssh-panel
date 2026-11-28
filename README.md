@@ -2,7 +2,7 @@
 
 A Python desktop application for monitoring and managing multiple Linux machines from one central interface: the local machine directly, and remote machines over SSH with nothing installed on them.
 
-**Status:** early development. Live monitoring works: an overview of all machines plus a detailed tab per machine. History graphs and embedded terminals are implemented and being verified. Management and alerts come in later phases. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
+**Status:** early development. Live monitoring works: an overview of all machines plus a detailed tab per machine. History graphs and embedded terminals work. Management (processes, services, logs, commands) and alerts are implemented and being verified. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
 
 ## Running from source
 
@@ -27,6 +27,14 @@ Add machines with **Machines → Manage machines** (Ctrl+M). A remote machine ca
 ```
 
 Each machine tab has **History** graphs (last hour to last year) and **Open terminal** / **External terminal** buttons; all terminals live in the **Terminals** tab (Ctrl+T), where Ctrl+Shift+C/V copy and paste. **Machines → Settings** (Ctrl+,) sets the poll interval (default 2 s), how long history is kept (every sample 24 h, then 1-minute averages 30 days and 15-minute averages a year), and the external terminal command. History is stored in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
+
+Management is in each machine's tab: **End process…** on the Processes tab, and the **Services**, **Logs** and **Commands** tabs. Everything runs as your SSH user and asks before changing anything. When an action needs root, ssh-panel offers to open `sudo …` in a terminal, where you type your password into sudo; it never sees or stores it. **Check connection** runs a read-only, step-by-step test of a machine.
+
+Alerts (CPU above 90 % for 5 minutes, memory or any disk above 90 %, offline for over 60 s) appear as desktop notifications and on the overview cards; change them in Settings. Closing the window keeps ssh-panel monitoring in the system tray; use **Quit** to exit. **Machines → Export/Import backup** saves or restores machines and settings (never secrets).
+
+## License
+
+GPL-3.0 (see `LICENSE`), required because the embedded terminal (QTermWidget) is GPL.
 
 ## Planned capabilities
 

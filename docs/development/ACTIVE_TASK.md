@@ -1,9 +1,13 @@
 # Active Task
 
-**No task in progress.** PHASE-03 / M-3 history and PHASE-04 / M-4 terminal completed 2026-11-28 (tests on the developer desktop and against `server`/`tvpc`; owner checked the app: "it all looks good").
+**PHASE-05 management and PHASE-06 alerts: implemented, verification pending** (owner: "lets queue both phases up"; plan approved on a decision card 2026-11-28).
 
-- **Developer desktop:** venv has PySide6 6.11.2 and pyside6-qtermwidget. The owner's internet is slow: never put a timeout on pip installs there. Owner's tray-icon note kept in `git stash` (`stash@{0}`), recorded on main as N-004. Do not use `gnome-screenshot` there, and do not launch the GUI or take screenshots there unless asked.
+- **Done:** code on main (commits 4397aa5 Phase 5, 6d5826d Phase 6, 2374864); 120 tests pass, 3 skipped in the cloud; headless screenshots of Services, Logs, Commands, the overview with alerts, Settings and the connection check.
+- **Not yet verified:** RES-06 read-only check of `systemctl`/`journalctl` output on localhost, `server`, `tvpc` (sent to the desktop session; paused on the owner's plan limit until 05:00 UTC); the test suite on the desktop; `SSH_PANEL_TEST_HOST=server|tvpc pytest -m sshd -s` (now includes a read-only services/logs/diagnostics test); the tray icon and notifications on Cinnamon; the owner's look at the app.
+- **Not to do without the owner's yes:** any start/stop/restart/kill on `server` or `tvpc`.
+- **Files:** `src/ssh_panel/management/`, `src/ssh_panel/alerts/engine.py`, `src/ssh_panel/connections/diagnostics.py`, `src/ssh_panel/config/backup.py`, `src/ssh_panel/ui/{management_view,tray,diagnostics_dialog}.py`, plus changes in `machine_view.py`, `main_window.py`, `dashboard.py`, `settings_dialog.py`, `monitoring/service.py` (`run_script`).
+- **Developer desktop:** slow internet, never put a timeout on pip there. Tray-icon note in `stash@{0}`. No `gnome-screenshot`, no GUI launches or screenshots unless asked.
 
 ## Exact next action
 
-Owner's choice: PHASE-05 management or PHASE-06 alerts. Both feature sets need approval first; open questions Q-05, Q-07, Q-11 are in the inbox.
+Read the RES-06 results when the desktop session resumes, write `docs/research/RES-06-service-log-management.md`, adjust parsers if real output differs, run the desktop tests, then ask the owner to check the app.

@@ -21,13 +21,13 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-02 | Monitoring | M-2 | Completed 2026-11-28 |
 | PHASE-03 | Historical data | M-3 | Completed 2026-11-28 |
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
-| PHASE-05 | System management | M-5 | In Progress (approved 2026-11-28) |
-| PHASE-06 | Alerts and polish | M-6 | Not Started (approved 2026-11-28; after PHASE-05) |
+| PHASE-05 | System management | M-5 | In Progress (implemented, verification pending) |
+| PHASE-06 | Alerts and polish | M-6 | In Progress (implemented, verification pending) |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. PHASE-05 management, then PHASE-06 alerts (both approved 2026-11-28; plan in `_notes_processed.md`, Q-05/Q-07/Q-11).
+1. Verify PHASE-05 and PHASE-06 on the developer desktop and against `server`/`tvpc` (read-only unless the owner approves an action test), then the owner checks the app.
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -102,22 +102,22 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | Not Started | MON-08 | FR-PROC-03, FR-MGMT-07 |
-| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | Not Started | RES-06, Q-05 | FR-MGMT-01/02/07 |
-| MGMT-03 | Inspect recent system logs | P2 | Not Started | RES-06 | FR-MGMT-03 |
-| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | Not Started | FND-05 | FR-MGMT-05/06 |
+| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | In Progress | MON-08 | FR-PROC-03, FR-MGMT-07; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | In Progress | RES-06, Q-05 | FR-MGMT-01/02/07; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| MGMT-03 | Inspect recent system logs | P2 | In Progress | RES-06 | FR-MGMT-03; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | In Progress | FND-05 | FR-MGMT-05/06; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
 
 ## PHASE-06: Alerts and polish (proposed feature set)
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | Not Started | HIST-01 | FR-ALRT-01/02 |
-| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | Not Started | MON-05 | FR-ALRT-03/04 |
-| ALRT-03 | Dashboard customization | P3 | Not Started | MON-03 | FR-DASH-05 |
-| ALRT-04 | Error handling and connection diagnostics | P2 | Not Started | MON-05 | NFR-06 |
-| ALRT-05 | Comprehensive testing pass against all three machines | P1 | Not Started | All above | Testing docs updated |
-| ALRT-06 | Config and layout backup/export | P3 | Not Started | Q-08 | FR-MACH-05 |
-| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | Not Started | MON-03 | UX-04 |
+| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | In Progress | HIST-01 | FR-ALRT-01/02; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | In Progress | MON-05 | FR-ALRT-03/04; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-03 | Dashboard customization | P3 | In Progress | MON-03 | FR-DASH-05; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-04 | Error handling and connection diagnostics | P2 | In Progress | MON-05 | NFR-06; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-05 | Comprehensive testing pass against all three machines | P1 | In Progress | All above | Testing docs updated |
+| ALRT-06 | Config and layout backup/export | P3 | In Progress | Q-08 | FR-MACH-05; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | In Progress | MON-03 | UX-04; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
 
 ## PHASE-07: Packaging and distribution
 

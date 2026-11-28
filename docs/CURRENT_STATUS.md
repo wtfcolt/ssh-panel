@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Monitoring, history and terminals work (M-2, M-3, M-4) |
-| **Phase** | PHASE-03 and PHASE-04 completed; PHASE-05 or PHASE-06 next (need approval) |
+| **Status** | Monitoring, history and terminals work (M-2..M-4); management and alerts implemented, verification pending |
+| **Phase** | PHASE-05 management and PHASE-06 alerts implemented (approved 2026-11-28); verification pending |
 | **Latest milestone** | M-3 Historical data and M-4 Integrated terminal (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
@@ -32,16 +32,18 @@
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | Embedded terminals (local shell, `ssh` per machine), Terminals tab with tabs and split, copy/paste, reconnect, external terminal (TERM-01..04) | Implemented; tests pass in the cloud (local session and SSH to a local sshd); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
 | History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
-| Management, alerts | Not implemented (need approval) |
+| End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; 120 tests pass in the cloud; headless screenshots checked. Desktop and real-machine checks pending. |
+| Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud; headless screenshots checked. Desktop check pending. |
 
 ## Outstanding
 
-- **Owner input:** Q-11 (license), Q-01 (confirm the three machines are enough), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
-- **Research not started:** RES-06..RES-09.
+- **Owner input:** Q-01 (confirm the three machines are enough), Q-09 (distribution, low priority), Q-10 (doc file names) in [`_notes_from_dev.md`](_notes_from_dev.md).
+- **Research:** RES-06 in progress (real-machine check of systemctl/journalctl output); RES-07/08 open; RES-09 deferred.
 
 ## Upcoming priorities
 
-1. Owner's choice: PHASE-05 management or PHASE-06 alerts (both need feature approval).
+1. Verify PHASE-05 and PHASE-06 on the developer desktop and against `server`/`tvpc` (read-only), then the owner checks the new tabs, alerts and tray.
+2. Then PHASE-07 packaging (Q-09) when the owner wants it.
 
 ## Major outstanding issues
 
@@ -49,6 +51,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-11-28: Phase 5 management (MGMT-01..04) and Phase 6 alerts and polish (ALRT-01..07) implemented; GPL-3.0 license.
 - 2026-11-28: Phase 3 history (HIST-01..04, RES-05, TD-019) and Phase 4 terminal (TERM-01..04) implemented.
 - 2026-11-28: Phase 2 live monitoring implemented (MON-01..09).
 - 2026-11-28: Architecture approved; Phase 1 foundation code (FND-02..05).
@@ -61,4 +64,4 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 - Test machines: localhost (local), `ssh server`, `ssh tvpc` (aliases on the developer's desktop only). See [`testing/TEST_ENVIRONMENT.md`](testing/TEST_ENVIRONMENT.md); cloud sessions can use a local sshd.
 - Approved stack: PySide6, asyncssh (with `bcrypt` extra) for monitoring, system `ssh` in QTermWidget for terminals, batched `/proc` collection, one asyncio worker thread, JSON config, host keys from known_hosts (ADR 0001).
 - History defaults: 2 s poll, 24 h raw, 30 d 1-minute, 365 d 15-minute (TD-019). History is in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
-- Management (Phase 5) and alerts (Phase 6) features still need their own approval.
+- Management actions run as the SSH user; root-only actions open `sudo …` in an embedded terminal where the owner types the password (TD-020). Never run start/stop/restart/kill against `server` or `tvpc` in tests without the owner's yes.

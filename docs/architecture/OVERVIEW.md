@@ -12,7 +12,7 @@ Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST
 | `ssh_panel.ui` | Dark theme; main window with Overview dashboard cards and one tab per machine (system info, resources, Storage, Network, Processes); Manage machines dialog; host-key review and passphrase prompts; SSH setup guide |
 | `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
 
-Implemented since: terminal (Phase 4) and history (Phase 3, TD-019). Not yet implemented: management, alerts. The local disk list comes from `/proc/self/mounts` + `statvfs` in a worker thread (a hung network mount cannot block the event loop).
+Implemented since: terminal (Phase 4), history (Phase 3, TD-019), management (Phase 5, TD-020: `management/` builds scripts, `MonitorService.run_script` runs them once on the machine's connection, never with sudo), alerts (Phase 6, TD-021: `alerts/engine.py` on existing snapshots; tray and notifications in `ui/tray.py`), and a read-only connection check (`connections/diagnostics.py`). The local disk list comes from `/proc/self/mounts` + `statvfs` in a worker thread (a hung network mount cannot block the event loop).
 
 ## Planned architecture (from the developer notes)
 

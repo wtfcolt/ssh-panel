@@ -5,6 +5,10 @@ User-oriented record of meaningful changes. Organized by milestone/version once 
 ## Unreleased
 
 ### Added
+- 2026-11-28: Alerts: desktop notifications when CPU stays high, memory or a disk is nearly full, or a machine goes offline (and when it recovers); thresholds in Settings. A tray icon keeps monitoring running when the window is closed.
+- 2026-11-28: Management: end a process from the Processes tab; Services, Logs and Commands tabs per machine. Actions run as your SSH user; anything that needs root opens `sudo …` in a terminal where you type the password yourself.
+- 2026-11-28: Check connection (step by step), reorder or hide dashboard cards, and export/import a backup of machines and settings.
+- 2026-11-28: License: GPL-3.0.
 - 2026-11-28: History: every machine's CPU, memory, network and disk usage is saved locally (SQLite) while the app runs; a History tab shows graphs for the last hour up to the last year. Offline machines show their last known values.
 - 2026-11-28: Terminals: a Terminals tab with an embedded terminal per machine (your shell locally, `ssh` for remote machines), tabs, split view, copy/paste and reconnect; or open a machine in your own terminal app.
 - 2026-11-28: Settings (Ctrl+,): poll interval (default 2 s), how long history is kept, and which external terminal to use.
