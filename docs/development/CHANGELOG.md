@@ -5,6 +5,7 @@ User-oriented record of meaningful changes. Organized by milestone/version once 
 ## Unreleased
 
 ### Added
+- 2026-11-28: Installer: `scripts/install.sh` adds a menu entry, the `ssh-panel` and `ssh-panel-update` commands; Help → Update ssh-panel and Help → About. Version 0.1.0.
 - 2026-11-28: Alerts: desktop notifications when CPU stays high, memory or a disk is nearly full, or a machine goes offline (and when it recovers); thresholds in Settings. A tray icon keeps monitoring running when the window is closed.
 - 2026-11-28: Management: end a process from the Processes tab; Services, Logs and Commands tabs per machine. Actions run as your SSH user; anything that needs root opens `sudo …` in a terminal where you type the password yourself.
 - 2026-11-28: Check connection (step by step), reorder or hide dashboard cards, and export/import a backup of machines and settings.

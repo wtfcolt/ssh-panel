@@ -20,11 +20,13 @@ from PySide6.QtWidgets import (
 from ssh_panel import __version__
 from ssh_panel.alerts.engine import AlertEngine, Rules
 from ssh_panel.config.backup import export_text, parse_backup
-from ssh_panel.config.models import ConfigError, Machine
+from ssh_panel.config.models import ConfigError, Machine, MachineKind
+from ssh_panel.config.paths import AppPaths
 from ssh_panel.config.settings import AppSettings
 from ssh_panel.config.store import ConfigStore
 from ssh_panel.connections.hostkeys import HostKeyStore
 from ssh_panel.history.store import Retention
+from ssh_panel.management.commands import terminal_script
 from ssh_panel.monitoring.models import Health
 from ssh_panel.ui.dashboard import OverviewPage
 from ssh_panel.ui.diagnostics_dialog import DiagnosticsDialog
@@ -150,6 +152,12 @@ class MainWindow(QMainWindow):
         guide = QAction("&SSH setup guide", self)
         guide.triggered.connect(lambda: SshGuideDialog(self).exec())
         help_menu.addAction(guide)
+        update = QAction("&Update ssh-panel…", self)
+        update.triggered.connect(self.update_app)
+        help_menu.addAction(update)
+        about = QAction("&About", self)
+        about.triggered.connect(self.about)
+        help_menu.addAction(about)
 
     # ---- machines ---------------------------------------------------------------------
 
@@ -357,6 +365,36 @@ class MainWindow(QMainWindow):
             if state is not None and state.snapshot is None:
                 state.last_known = values
                 self._refresh(machine_id)
+
+    # ---- install and update (PKG-01/02) ----------------------------------------------
+
+    def update_app(self) -> None:
+        """Run ssh-panel-update in an embedded terminal, so progress and errors are visible
+        and a slow download is never cut off."""
+        source = AppPaths.default().data_dir / "source"
+        if not source.exists():
+            QMessageBox.information(
+                self,
+                "Update ssh-panel",
+                "This copy was not installed with scripts/install.sh, so it cannot update "
+                "itself. In the source folder run:  git pull  and then  ./scripts/install.sh",
+            )
+            return
+        repo = source.read_text(encoding="utf-8").strip()
+        machine = Machine(name="This computer", kind=MachineKind.LOCAL, id="__update__")
+        script = terminal_script([f"{repo}/scripts/install.sh", "--update"])
+        self.terminals.open_session(machine, script=script, title="update ssh-panel")
+        self.tabs.setCurrentWidget(self.terminals)
+        self.statusBar().showMessage("When the update finishes, quit and start ssh-panel again.")
+
+    def about(self) -> None:
+        QMessageBox.about(
+            self,
+            "About ssh-panel",
+            f"<b>ssh-panel {__version__}</b><br>Monitor and manage Linux machines: this "
+            "computer directly, others over SSH with nothing installed on them.<br><br>"
+            "License: GPL-3.0.",
+        )
 
     # ---- backup (ALRT-06) ---------------------------------------------------------------
 

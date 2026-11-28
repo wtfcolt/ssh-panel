@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName("ssh-panel")
+    app.setDesktopFileName("ssh-panel")  # matches ssh-panel.desktop (menu entry, taskbar)
     apply_dark_theme(app)
     window = build_window(tray=True)
     if window.tray is not None and window.tray.available:

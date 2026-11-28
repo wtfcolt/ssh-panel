@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssh-panel"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Desktop app to monitor and manage Linux machines: the local machine directly, remote machines over agentless SSH"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -38,6 +38,9 @@ testpaths = ["tests"]
 markers = [
     "sshd: needs a real OpenSSH server (set SSH_PANEL_TEST_HOST to an ssh-config alias)",
 ]
+
+[tool.setuptools.dynamic]
+version = {attr = "ssh_panel.__version__"}
 
 [tool.ruff]
 line-length = 100

@@ -4,6 +4,18 @@ A Python desktop application for monitoring and managing multiple Linux machines
 
 **Status:** early development. Live monitoring works: an overview of all machines plus a detailed tab per machine. History graphs and embedded terminals work. Management (processes, services, logs, commands) and alerts are implemented and being verified. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
 
+## Installing
+
+On Ubuntu, Debian or Linux Mint, once: `sudo apt install git python3-venv libxcb-cursor0`. Then:
+
+```sh
+git clone https://github.com/wtfcolt/ssh-panel.git
+cd ssh-panel
+./scripts/install.sh
+```
+
+This installs ssh-panel for your user only (no root): a menu entry (System Tools → ssh-panel), the `ssh-panel` command, and `ssh-panel-update`. The first install downloads Qt (about 250 MB); updates (`ssh-panel-update`, or **Help → Update ssh-panel…**) only fetch the changed code, and Qt only when its version changes. `./scripts/uninstall.sh` removes the program and keeps your machines, settings and history (`--all` removes those too).
+
 ## Running from source
 
 Needs Linux with Python 3.11+ (glibc 2.34+ for the PySide6 wheels). On Ubuntu, Debian and Linux Mint, install the venv module and Qt's X11 cursor library first: `sudo apt install python3-venv libxcb-cursor0` (without `libxcb-cursor0`, Qt 6.5+ cannot load its X11 plugin and the window does not open).

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ssh-panel
+GenericName=Machine monitor
+Comment=Monitor and manage your Linux machines over SSH
+Exec=@EXEC@
+Icon=ssh-panel
+Terminal=false
+Categories=System;Monitor;Network;
+Keywords=ssh;monitor;server;system;
+StartupWMClass=ssh-panel
