@@ -93,6 +93,7 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 
 ### Q-09: How should updates and distribution be handled? **NEEDS MY INPUT** (low priority)
 - **Suggestion:** Run from source for personal use until M-6, then decide on packaging (RES-07).
+- **Research update (RES-07, 2026-11-28):** recommend a user-level install script (venv in `~/.local/share/ssh-panel`, launcher, menu entry; updates via `git pull` without re-downloading Qt). Asked on a decision card.
 
 ### Q-10: Confirm documentation file names (from N-001 vs this inbox's header). **NEEDS MY INPUT**
 - **Conflict:** The setup template (N-001) asked for root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` and `docs/CURRENT_STATE.md`. This inbox's header uses `docs/_notes_from_dev.md`, `docs/_notes_processed.md`, and `CURRENT_STATUS.md`.

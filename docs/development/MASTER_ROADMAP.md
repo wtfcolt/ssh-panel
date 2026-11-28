@@ -23,7 +23,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
 | PHASE-05 | System management | M-5 | Completed 2026-11-28 |
 | PHASE-06 | Alerts and polish | M-6 | Completed 2026-11-28 |
-| PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
+| PHASE-07 | Packaging and distribution | M-7 | In Progress (RES-07 done; Q-09 asked) |
 
 ## Next up
 
@@ -52,7 +52,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Completed 2026-11-28 | RES-01, RES-03 | [RES-04](../research/RES-04-embedded-terminal.md); risks RISK-05, RISK-06 |
 | RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Completed 2026-11-28 | RES-02 | [RES-05](../research/RES-05-history-storage.md); owner chose 2 s poll, 24 h raw, 1 year history (Q-03, Q-04) |
 | RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | Completed 2026-11-28 | RES-03 | [RES-06](../research/RES-06-service-log-management.md); systemd only, sudo typed by the owner in a terminal (Q-05, TD-020) |
-| RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Not Started | RES-01 | Research doc; proposal for Q-09 |
+| RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Completed 2026-11-28 | RES-01 | [RES-07](../research/RES-07-packaging.md); recommends a user-level install script (Q-09) |
 | RES-08 | Supported Linux distributions and versions (desktop and monitored machines), starting from the three real machines | P1 | Awaiting Clarification | Q-01 | Supported-platform list in REQUIREMENTS (TR-05) |
 | RES-09 | Notification providers beyond desktop notifications | P3 | Deferred (owner chose desktop notifications only, Q-07) | Q-07 | Research doc if owner wants more than desktop notifications |
 
