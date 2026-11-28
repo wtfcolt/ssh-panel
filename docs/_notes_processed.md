@@ -40,6 +40,14 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 - **Actions:** `testing/TEST_ENVIRONMENT.md`, `project/OVERVIEW.md`, `CLAUDE.md`, `CURRENT_STATUS.md`. Noted that aliases exist only on the developer's machine, that cloud sessions can't reach them, and that reading `~/.ssh/config` aliases is an open design point (RES-03).
 - **Disposition:** Accepted.
 
+## Q-12: Approve the Phase 1 architecture (FND-01)
+
+- **Processed:** 2026-11-28
+- **Original:** Inbox question added 2026-11-28 asking the owner to approve the FND-01 proposal (PySide6, asyncssh for monitoring, system `ssh` in a QTermWidget terminal, batched `/proc` collection, asyncio worker thread, JSON config, host keys from known_hosts).
+- **Answer:** Owner chose "Approve, start building" on the decision card in the project thread.
+- **Docs updated:** TD-007 and TD-012..018 set to Approved; ADR 0001 Approved; roadmap FND-01 Completed; architecture overview.
+- **Disposition:** Approved; FND-02..05 implemented the same day.
+
 ---
 
 # Appendix: original note text (verbatim)

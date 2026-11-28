@@ -8,7 +8,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 - **IDs:** `PHASE-NN` for phases, `M-N` for milestones (see [`MILESTONES.md`](MILESTONES.md)), `RES-NN` research, and `<AREA>-NN` tasks (FND, MON, HIST, TERM, MGMT, ALRT, PKG, DOC). Requirement IDs (FR-, NFR-, TR-, UX-) are in [`../project/REQUIREMENTS.md`](../project/REQUIREMENTS.md). Question IDs (Q-NN) are in the inbox's NEEDS MY INPUT section.
 - **Statuses:** Not Started, In Progress, Blocked, Awaiting Approval, Awaiting Clarification, Completed, Deferred.
-- **Kind:** *Research* tasks are authorized now. *Implementation* tasks are **Awaiting Approval** until the owner approves the Phase 1 architecture (M-1). Proposed features ("investigate" in the notes) need their own approval even after M-1.
+- **Kind:** *Research* tasks are authorized now. *Implementation* tasks were Awaiting Approval until the owner approved the Phase 1 architecture (approved 2026-11-28); PHASE-02..04 tasks may now proceed in order. Proposed features ("investigate" in the notes) need their own approval even after M-1.
 - **Priority:** P1 (needed for the first usable version), P2 (planned), P3 (later or nice to have).
 - Never mark a task Completed without verification.
 
@@ -17,19 +17,19 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
-| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (research done; architecture awaiting approval) |
-| PHASE-02 | Monitoring | M-2 | Awaiting Approval |
-| PHASE-03 | Historical data | M-3 | Awaiting Approval |
-| PHASE-04 | Terminal | M-4 | Awaiting Approval |
+| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (FND-05 needs verification on `server`/`tvpc`) |
+| PHASE-02 | Monitoring | M-2 | Not Started (architecture approved) |
+| PHASE-03 | Historical data | M-3 | Not Started |
+| PHASE-04 | Terminal | M-4 | Not Started |
 | PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
 | PHASE-06 | Alerts and polish | M-6 | Awaiting Approval (feature set proposed) |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. Owner approval of the FND-01 architecture proposal ([`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md), ADR 0001), plus Q-11 (project license) and Q-01 (distros).
-2. After approval: FND-02 project setup, FND-03 configuration, FND-04 tests, FND-05 connection core.
-3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md).
+1. Verify FND-05 on the developer desktop against `server` and `tvpc` (`SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd`), which completes M-1.
+2. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
+3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-06 known_hosts, Q-01 distros).
 
 ---
 
@@ -61,43 +61,43 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Completion criteria |
 |---|---|---|---|---|---|
-| FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Awaiting Approval (proposal written 2026-11-28) | RES-01..04 | `architecture/OVERVIEW.md` updated and ADR 0001 written; owner approval not yet recorded |
-| FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Awaiting Approval | FND-01 | App skeleton starts an empty dark window; setup documented |
-| FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Awaiting Approval | FND-01 | Configs persist and reload; tests pass |
-| FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Awaiting Approval | FND-02 | Test suite runs; `docs/testing/` updated |
-| FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | Awaiting Approval | FND-01, RES-03 | Connects to `server` and `tvpc`; fingerprint mismatch is refused; reconnect verified |
+| FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Completed 2026-11-28 | RES-01..04 | `architecture/OVERVIEW.md` and ADR 0001; owner approved 2026-11-28 |
+| FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Completed 2026-11-28 | FND-01 | `pyproject.toml`, `src/` layout, ruff, `.gitignore`; dark window verified headless (test + screenshot); run steps in README |
+| FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Completed 2026-11-28 | FND-01 | JSON store with validation and secret refusal; 14 tests pass |
+| FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Completed 2026-11-28 | FND-02 | pytest suite (34 tests, offscreen GUI, in-process SSH server, optional real-sshd test); `docs/testing/` updated |
+| FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | In Progress | FND-01, RES-03 | Implemented; mismatch refusal, reconnect, agent, passphrase, timeouts verified by tests and against a local OpenSSH sshd. **Not yet verified against `server` and `tvpc`** (unreachable from the cloud) |
 
 ## PHASE-02: Monitoring
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MON-01 | Local collector (direct system interfaces) | P1 | Awaiting Approval | FND-01 | FR-MON-01, FR-DASH-03 |
-| MON-02 | SSH collector (agentless, standard utilities) | P1 | Awaiting Approval | FND-05, RES-02 | FR-MON-02, FR-DASH-03 |
-| MON-03 | Overview dashboard: all machines at once | P1 | Awaiting Approval | MON-01 | FR-DASH-01, UX-01/02 |
-| MON-04 | Tabbed per-machine views and detailed machine views | P1 | Awaiting Approval | MON-03 | FR-DASH-02, FR-DASH-04 |
-| MON-05 | Connection status display and automatic reconnection; failure isolation | P1 | Awaiting Approval | MON-02 | FR-MON-04/05, NFR-01 |
-| MON-06 | Machine settings UI: add/edit/remove machines | P1 | Awaiting Approval | FND-03 | FR-MACH-03/04 |
-| MON-07 | In-app SSH setup and troubleshooting guide | P2 | Awaiting Approval | FND-05 | FR-SSH-07 |
-| MON-08 | Process list: PID, name, owner, CPU/memory, sorting (read-only) | P1 | Awaiting Approval | MON-01, MON-02 | FR-PROC-01/02 |
-| MON-09 | Storage devices and network activity views | P1 | Awaiting Approval | MON-01, MON-02 | FR-MON-07/08 |
+| MON-01 | Local collector (direct system interfaces) | P1 | Not Started | FND-01 | FR-MON-01, FR-DASH-03 |
+| MON-02 | SSH collector (agentless, standard utilities) | P1 | Not Started | FND-05, RES-02 | FR-MON-02, FR-DASH-03 |
+| MON-03 | Overview dashboard: all machines at once | P1 | Not Started | MON-01 | FR-DASH-01, UX-01/02 |
+| MON-04 | Tabbed per-machine views and detailed machine views | P1 | Not Started | MON-03 | FR-DASH-02, FR-DASH-04 |
+| MON-05 | Connection status display and automatic reconnection; failure isolation | P1 | Not Started | MON-02 | FR-MON-04/05, NFR-01 |
+| MON-06 | Machine settings UI: add/edit/remove machines | P1 | Not Started | FND-03 | FR-MACH-03/04 |
+| MON-07 | In-app SSH setup and troubleshooting guide | P2 | Not Started | FND-05 | FR-SSH-07 |
+| MON-08 | Process list: PID, name, owner, CPU/memory, sorting (read-only) | P1 | Not Started | MON-01, MON-02 | FR-PROC-01/02 |
+| MON-09 | Storage devices and network activity views | P1 | Not Started | MON-01, MON-02 | FR-MON-07/08 |
 
 ## PHASE-03: Historical data
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | Awaiting Approval | RES-05, MON-01 | FR-HIST-01/03/04 |
-| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | Awaiting Approval | HIST-01 | FR-HIST-02, FR-DASH-04 |
-| HIST-03 | Configurable polling interval and retention | P2 | Awaiting Approval | HIST-01, Q-04 | FR-MON-09, FR-HIST-06 |
-| HIST-04 | Last-known metrics for unavailable machines | P2 | Awaiting Approval | HIST-01 | FR-HIST-05 |
+| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | Not Started | RES-05, MON-01 | FR-HIST-01/03/04 |
+| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | Not Started | HIST-01 | FR-HIST-02, FR-DASH-04 |
+| HIST-03 | Configurable polling interval and retention | P2 | Not Started | HIST-01, Q-04 | FR-MON-09, FR-HIST-06 |
+| HIST-04 | Last-known metrics for unavailable machines | P2 | Not Started | HIST-01 | FR-HIST-05 |
 
 ## PHASE-04: Terminal
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | Awaiting Approval | RES-04, FND-05 | FR-TERM-01/02/09/11 |
-| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | Awaiting Approval | TERM-01 | FR-TERM-03/04/05 |
-| TERM-03 | Command history, copy/paste, reconnection | P2 | Awaiting Approval | TERM-01 | FR-TERM-06/07/08 |
-| TERM-04 | Open machine in an external terminal application | P2 | Awaiting Approval | RES-04 | FR-TERM-10 |
+| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | Not Started | RES-04, FND-05 | FR-TERM-01/02/09/11 |
+| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | Not Started | TERM-01 | FR-TERM-03/04/05 |
+| TERM-03 | Command history, copy/paste, reconnection | P2 | Not Started | TERM-01 | FR-TERM-06/07/08 |
+| TERM-04 | Open machine in an external terminal application | P2 | Not Started | RES-04 | FR-TERM-10 |
 
 ## PHASE-05: System management (proposed feature set, "investigate")
 
@@ -136,4 +136,5 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 ## Change history
 
 - 2026-11-28: Roadmap created from developer notes.
-- 2026-11-28: RES-01..04 completed; FND-01 proposal written and awaiting approval.
+- 2026-11-28: RES-01..04 completed; FND-01 proposal written and approved by the owner.
+- 2026-11-28: FND-02, FND-03, FND-04 completed; FND-05 implemented, awaiting verification on real machines.

@@ -14,18 +14,18 @@ Record of significant decisions. Do not revisit a settled decision without new e
 | TD-004 | Historical metrics stored locally on the desktop | Approved | 2026-11-28 |
 | TD-005 | Agentless deployment initially; design allows optional agent later | Approved | 2026-11-28 |
 | TD-006 | Both embedded terminal and external terminal support | Approved | 2026-11-28 |
-| TD-007 | GUI framework: PySide6 (Fusion + dark palette), Python 3.11+ | Proposed final after RES-01 | 2026-11-28 |
+| TD-007 | GUI framework: PySide6 (Fusion + dark palette), Python 3.11+ | Approved | 2026-11-28 |
 | TD-008 | Dark visual theme | Approved | 2026-11-28 |
 | TD-009 | Key-based SSH auth; no stored passwords; agent and passphrase keys supported; host fingerprints verified | Approved | 2026-11-28 |
 | TD-010 | Monitoring read-only by default; management separate and explicit; no automatic privilege elevation | Approved | 2026-11-28 |
 | TD-011 | Documentation conventions (inbox and status file names) | Proposed | 2026-11-28 |
-| TD-012 | Monitoring and management commands over asyncssh, one persistent connection per machine | Proposed | 2026-11-28 |
-| TD-013 | Terminals run system `ssh` (remote) or the user's shell (local) inside the embedded terminal | Proposed | 2026-11-28 |
-| TD-014 | Batched `/proc` + `df` collection script per poll; shared parsers for local and remote | Proposed | 2026-11-28 |
-| TD-015 | One asyncio worker thread with a task per machine; results to the GUI via Qt signals | Proposed | 2026-11-28 |
-| TD-016 | Host keys verified against `~/.ssh/known_hosts`; explicit accept for new hosts; changed keys refused | Proposed | 2026-11-28 |
-| TD-017 | Embedded terminal widget: pyside6-qtermwidget (fallback termqt) | Proposed | 2026-11-28 |
-| TD-018 | Machines may be defined by `~/.ssh/config` alias; config stored as JSON under XDG config dir | Proposed | 2026-11-28 |
+| TD-012 | Monitoring and management commands over asyncssh, one persistent connection per machine | Approved | 2026-11-28 |
+| TD-013 | Terminals run system `ssh` (remote) or the user's shell (local) inside the embedded terminal | Approved | 2026-11-28 |
+| TD-014 | Batched `/proc` + `df` collection script per poll; shared parsers for local and remote | Approved | 2026-11-28 |
+| TD-015 | One asyncio worker thread with a task per machine; results to the GUI via Qt signals | Approved | 2026-11-28 |
+| TD-016 | Host keys verified against `~/.ssh/known_hosts`; explicit accept for new hosts; changed keys refused | Approved | 2026-11-28 |
+| TD-017 | Embedded terminal widget: pyside6-qtermwidget (fallback termqt) | Approved | 2026-11-28 |
+| TD-018 | Machines may be defined by `~/.ssh/config` alias; config stored as JSON under XDG config dir | Approved | 2026-11-28 |
 
 TD-001 to TD-010 come from the "Approved Technology and Design Decisions" table and requirement sections of the developer notes (processed 2026-11-28). The notes did not record alternatives considered; those will be documented if a decision is revisited.
 
@@ -37,11 +37,11 @@ TD-001 to TD-010 come from the "Approved Technology and Design Decisions" table 
 - **Decision:** As in the summary table.
 - **Consequences:** Collectors need two implementations from the start (local and SSH). SSH collection relies on utilities and `/proc` available on the remote machine. History lives only on the desktop, so it is lost if the desktop's data is lost unless export/backup is added (Q-08).
 
-### TD-007: GUI framework (Proposed final)
+### TD-007: GUI framework (Approved 2026-11-28)
 
 - **Context:** Notes say "PySide6 is the preferred recommendation; confirm during research."
 - **Research:** [RES-01](../research/RES-01-gui-framework.md) confirms PySide6 (LGPL/GPL, Linux wheels for glibc 2.34+, headless testing works) and [RES-04](../research/RES-04-embedded-terminal.md) found a working embedded terminal for it.
-- **Proposed decision:** PySide6, Fusion style with a custom dark palette, Python 3.11+, installed from PyPI in a virtual environment. Becomes Approved when the owner approves FND-01.
+- **Proposed decision:** PySide6, Fusion style with a custom dark palette, Python 3.11+, installed from PyPI in a virtual environment. Approved by the owner with FND-01 on 2026-11-28.
 
 ### TD-009: SSH authentication and security (Approved)
 
@@ -58,14 +58,14 @@ TD-001 to TD-010 come from the "Approved Technology and Design Decisions" table 
 - **Decision (proposed):** Keep the existing files and the inbox header's names: inbox at `docs/_notes_from_dev.md`, history at `docs/_notes_processed.md`, status at `docs/CURRENT_STATUS.md`. The template itself says to adapt to an existing structure rather than force a restructure, and the inbox file already existed.
 - **Consequence:** The template's root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` were not created, to avoid two inboxes. Awaiting owner confirmation (inbox item Q-10).
 
-### TD-012 to TD-018: Core stack and architecture (Proposed, FND-01)
+### TD-012 to TD-018: Core stack and architecture (Approved 2026-11-28, FND-01)
 
-Proposed 2026-11-28 from research RES-01..04. Full reasoning, measurements, and alternatives are in the research documents and [ADR 0001](decisions/0001-core-stack-and-architecture.md). All become Approved only when the owner approves FND-01.
+Proposed 2026-11-28 from research RES-01..04. Full reasoning, measurements, and alternatives are in the research documents and [ADR 0001](decisions/0001-core-stack-and-architecture.md). The owner approved them with FND-01 on 2026-11-28 (decision card "Approve the Phase 1 architecture").
 
 - **TD-012 asyncssh for monitoring:** persistent connection per machine; 14 ms per batched poll versus 238 ms for a new `ssh` per poll; typed timeouts and errors; reads the user's ssh config, agent, and known_hosts. Alternative: system `ssh` with ControlMaster (18 ms, subprocess per poll). [RES-03](../research/RES-03-ssh-approach.md).
 - **TD-013 system `ssh` for terminals:** the terminal runs `ssh <alias>` so prompts, agent, and config behave exactly as in the owner's own terminal; the app never handles terminal passphrases. External terminal launches run the same command.
 - **TD-014 collection method:** one `sh -s` script per poll reading `/proc` and `df -P`; static info once per connection; process list only on demand; local collector reads the same files in-process and uses the same parsers. [RES-02](../research/RES-02-remote-metrics.md).
 - **TD-015 concurrency:** a single background thread runs an asyncio loop with one task per machine; the GUI thread never does I/O and receives snapshots via queued Qt signals. Failure of one task is contained to that machine (FR-MON-04).
-- **TD-016 host keys:** verify against `~/.ssh/known_hosts` (and `UserKnownHostsFile`); unknown host refused until the user accepts the shown SHA256 fingerprint, then appended to known_hosts; changed key refused with no in-app override; never pass empty or `None` known_hosts (verified to disable checking).
+- **TD-016 host keys:** verify against `~/.ssh/known_hosts` (and `UserKnownHostsFile`); unknown host refused until the user accepts the shown SHA256 fingerprint; accepted keys are written to ssh-panel's own `~/.config/ssh-panel/known_hosts` (never to `~/.ssh`) until the owner answers inbox Q-06; changed key refused with no in-app override; never pass empty or `None` known_hosts (verified to disable checking).
 - **TD-017 terminal widget:** pyside6-qtermwidget behind a small `TerminalSession` interface; fallback termqt. Consequences: PySide6 version pinned to the binding's (RISK-05) and the app becomes a GPL combined work if distributed (RISK-06, Q-11). [RES-04](../research/RES-04-embedded-terminal.md).
 - **TD-018 machine definitions:** a machine is either an ssh-config alias (for example `server`) or explicit host/port/user/key (FR-MACH-04), explicit fields overriding the alias. Stored as JSON in `$XDG_CONFIG_HOME/ssh-panel/` (default `~/.config/ssh-panel/`), stdlib only, plain text so it can be copied for backup (Q-08). No secrets.

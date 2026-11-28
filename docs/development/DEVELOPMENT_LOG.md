@@ -2,6 +2,17 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Phase 1 foundation code (FND-02..05)
+
+- **Trigger:** Owner approved the architecture ("Approve, start building" on the decision card).
+- **Work completed:** `pyproject.toml` (PySide6-Essentials <6.13, asyncssh[bcrypt], dev: pytest, ruff), `.gitignore`, `src/ssh_panel` with `config/` (Machine model, JSON store, XDG paths), `connections/` (SSHConnection, HostKeyStore, errors, Backoff, keep_connected), `ui/` (dark theme, placeholder main window), `app.py`; `tests/` with an in-process asyncssh test server.
+- **Findings:**
+  - asyncssh needs the `bcrypt` extra to open passphrase-protected OpenSSH keys; without it, encrypted keys fail (`KeyExportError`/`KeyImportError`). Added to dependencies.
+  - A wrong passphrase raises `KeyEncryptionError`, distinct from a missing one (`KeyImportError`); both map to `PassphraseRequired`.
+  - Passing a callable as `known_hosts` keeps verification on and reveals whether a failure means unknown host or changed key.
+- **Decision within the approved design:** keys accepted in the app go to ssh-panel's own `~/.config/ssh-panel/known_hosts`, not `~/.ssh/known_hosts`, until the owner answers Q-06.
+- **Testing:** 33 passed, 1 skipped; real-sshd test passed against a local OpenSSH sshd in the cloud container. App launched headless and stayed running; screenshot checked. Not run against `server`/`tvpc`.
+
 ## 2026-11-28: Phase 1 research and architecture proposal
 
 - **Objective:** Owner said "lets get started on this" after the docs landed; started PHASE-01 with the authorized research (RES-01..04) and the FND-01 proposal. Implementation (FND-02..05) not started because it is Awaiting Approval.

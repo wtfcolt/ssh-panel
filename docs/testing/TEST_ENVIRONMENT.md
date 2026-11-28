@@ -23,9 +23,22 @@ From the developer notes (processed 2026-11-28):
 
 In a cloud container (Ubuntu 24.04) a real SSH target can be created for testing: `apt-get install openssh-server`, generate a key, add it to `~/.ssh/authorized_keys`, run `/usr/sbin/sshd -p 2222 -o ListenAddress=127.0.0.1`, add the host key with `ssh-keyscan`, and define a `Host testbox` alias in `~/.ssh/config`. RES-03 used this for all SSH experiments. PySide6 additionally needs `libegl1 libgl1 libopengl0 libxkbcommon0 libfontconfig1 libdbus-1-3` and `QT_QPA_PLATFORM=offscreen`. Proposed for FND-04: pytest, with SSH tests against this sshd or asyncssh's in-process server.
 
+## Running the tests (FND-04)
+
+```sh
+.venv/bin/pytest                 # full suite; no display, no SSH server, no network needed
+.venv/bin/pytest -m sshd         # optional: real OpenSSH server via an ~/.ssh/config alias
+SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd
+```
+
+- `tests/conftest.py` points `HOME` at a temporary directory and removes `SSH_AUTH_SOCK`, so tests never touch the developer's real `~/.ssh`, agent, or config. It sets `QT_QPA_PLATFORM=offscreen`.
+- `tests/sshserver.py` is an in-process SSH server (asyncssh server API): public-key auth only, a few test commands, and `drop_all()` to simulate a lost connection.
+- The agent test starts its own `ssh-agent` (skipped if not installed).
+- The `sshd` test is read-only on the target (`cat /proc/loadavg`) and writes accepted host keys only to a temporary file. It uses the developer's real config, agent, and known_hosts, so the host must already be known.
+
 ## Testing strategy
 
-Not yet defined. Test framework and structure will be chosen during Phase 1 (roadmap task FND-04). Expected areas once code exists:
+Expected areas:
 
 - Unit tests for metric parsing (SSH command output and local interfaces).
 - Integration tests for SSH collection against a controllable SSH target.

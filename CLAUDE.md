@@ -2,7 +2,7 @@
 
 Instructions for Claude working in this repository. This file explains the rules and points to the documentation; it does not duplicate it.
 
-**Project:** ssh-panel, a Python (PySide6 preferred) Linux desktop app to monitor and manage Linux machines: the local machine directly, remote machines over SSH, agentless. Currently documentation only. See [`docs/project/OVERVIEW.md`](docs/project/OVERVIEW.md).
+**Project:** ssh-panel, a Python/PySide6 Linux desktop app to monitor and manage Linux machines: the local machine directly, remote machines over SSH, agentless. Phase 1 foundation code exists (config, SSH connection core, app skeleton); see `docs/CURRENT_STATUS.md` and [`docs/project/OVERVIEW.md`](docs/project/OVERVIEW.md).
 
 ## Session start
 
@@ -49,7 +49,7 @@ Work incrementally; inspect before modifying; keep changes to the task; avoid un
 
 ## Testing
 
-Test infrastructure is not set up yet (FND-04). Test machines: localhost, `ssh server`, `ssh tvpc` (aliases on the developer's desktop only; unreachable from cloud sessions). Do not run management actions against `server` or `tvpc` without explicit approval. Report results precisely: implemented, built, passed automated tests, manually verified, not tested, or known broken. Details: [`docs/testing/TEST_ENVIRONMENT.md`](docs/testing/TEST_ENVIRONMENT.md).
+Run `.venv/bin/pytest` (setup in `README.md`); run `.venv/bin/ruff check src tests` before committing. Test machines: localhost, `ssh server`, `ssh tvpc` (aliases on the developer's desktop only; unreachable from cloud sessions). Do not run management actions against `server` or `tvpc` without explicit approval. Report results precisely: implemented, built, passed automated tests, manually verified, not tested, or known broken. Details: [`docs/testing/TEST_ENVIRONMENT.md`](docs/testing/TEST_ENVIRONMENT.md).
 
 ## Git
 

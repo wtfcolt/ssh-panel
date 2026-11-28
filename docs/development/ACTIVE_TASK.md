@@ -2,15 +2,15 @@
 
 ## PHASE-01 Foundation (started 2026-11-28)
 
-- **Objective:** Research the core stack, propose the architecture, then (after approval) set up the project.
+- **Objective:** Research the core stack, get the architecture approved, set up the project.
 - **Roadmap:** RES-01..04, FND-01..05.
-- **Completed:**
-  - RES-01..04 research docs in `docs/research/`, with experiments in a cloud container (local OpenSSH sshd, asyncssh 2.24.2, PySide6 6.12.0 / 6.11.2, pyside6-qtermwidget 0.6.6.11.2, termqt 1.1).
-  - FND-01 proposal: `docs/architecture/OVERVIEW.md` (Proposed architecture), `docs/architecture/decisions/0001-core-stack-and-architecture.md`, TD-012..018.
-- **Blocked on:** owner approval of FND-01 (inbox Q-12). Also open: Q-11 license, Q-06 known_hosts writing, Q-01 distros.
-- **Not verified:** nothing was run against `server` or `tvpc` (unreachable from the cloud). Real `~/.ssh/config` compatibility with asyncssh, Wayland terminal behaviour, and remote cost on real machines remain to check on the developer desktop.
-- **Experiment scripts:** not committed (scratch only). The key measurements are recorded in the research docs.
+- **Completed:** RES-01..04; FND-01 (approved by owner 2026-11-28); FND-02, FND-03, FND-04; FND-05 implemented.
+- **Remaining:** verify FND-05 against `server` and `tvpc` on the developer desktop (cloud sessions cannot reach them).
+- **Files:** `pyproject.toml`, `src/ssh_panel/{app.py,config/,connections/,ui/}`, `tests/` (`sshserver.py` is the in-process SSH test server).
+- **Tests:** `.venv/bin/pytest`: 33 passed, 1 skipped (the optional real-sshd test). With a local OpenSSH sshd and `SSH_PANEL_TEST_HOST=testbox`, the real-sshd test passed. ruff check and format clean.
+- **Not verified:** real desktop display; `server`/`tvpc`; the owner's real `~/.ssh/config` with asyncssh.
 
 ## Exact next action
 
-When Q-12 is approved: FND-02. Create `pyproject.toml` (Python 3.11+, deps PySide6 pinned to the pyside6-qtermwidget version, asyncssh), `src/ssh_panel/` layout from `architecture/OVERVIEW.md`, `.gitignore`, ruff config, and an `app.py` that opens an empty dark window; verify with `QT_QPA_PLATFORM=offscreen`. Then FND-04 (pytest), FND-03, FND-05.
+1. On the developer desktop: `SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd`, then `tvpc`. If both pass, mark FND-05 and M-1 Completed.
+2. Start PHASE-02 with the worker thread and `MonitorService` (TD-015) plus MON-01 local collector and shared `/proc` parsers (RES-02), then MON-02.

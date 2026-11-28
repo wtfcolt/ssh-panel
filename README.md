@@ -2,7 +2,29 @@
 
 A Python desktop application for monitoring and managing multiple Linux machines from one central interface: the local machine directly, and remote machines over SSH with nothing installed on them.
 
-**Status:** planning. The concept is approved and documented; no application code exists yet. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
+**Status:** early development (Phase 1 foundation). The app starts a dark window listing configured machines and has a tested SSH connection core; live monitoring arrives in Phase 2. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
+
+## Running from source
+
+Needs Linux with Python 3.11+ (glibc 2.34+ for the PySide6 wheels).
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/ssh-panel            # or: .venv/bin/python -m ssh_panel
+.venv/bin/pytest               # tests (no display or SSH server needed)
+.venv/bin/ruff check src tests
+```
+
+Machines are stored in `~/.config/ssh-panel/machines.json` (no passwords or passphrases, ever). A remote machine can be just an `~/.ssh/config` alias such as `server`. Until the settings screen exists (MON-06), edit that file by hand, for example:
+
+```json
+{"version": 1, "machines": [
+  {"name": "This computer", "kind": "local", "id": "local"},
+  {"name": "Server", "host": "server"},
+  {"name": "TV-PC", "host": "tvpc"}
+]}
+```
 
 ## Planned capabilities
 
@@ -14,8 +36,9 @@ Overview dashboard and per-machine views (CPU, memory, storage, network, uptime,
 |---|---|
 | `CLAUDE.md` | Working instructions for Claude sessions |
 | `docs/` | All project documentation ([index](docs/README.md)) |
-
-Source, tests, and tooling directories will be added during project setup (roadmap task FND-02).
+| `src/ssh_panel/` | Application: `config/`, `connections/`, `ui/` (more components arrive per phase) |
+| `tests/` | pytest suite, including an in-process SSH test server |
+| `pyproject.toml` | Dependencies, entry point, pytest and ruff settings |
 
 ## Where to find things
 

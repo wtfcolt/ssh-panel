@@ -1,6 +1,6 @@
 # ADR 0001: Core stack and architecture
 
-- **Status:** Proposed (awaiting owner approval, roadmap FND-01)
+- **Status:** Approved by the owner 2026-11-28 (roadmap FND-01)
 - **Date:** 2026-11-28
 - **Decisions:** TD-007, TD-012..TD-018
 
@@ -8,7 +8,7 @@
 
 ssh-panel must monitor the local machine directly and remote machines over agentless SSH, keep one failing machine from affecting others or the UI, provide embedded terminals, and use little CPU on both ends. Research RES-01..04 evaluated the GUI framework, SSH approach, metric collection, and terminal widget, with measurements against a real OpenSSH server in a cloud container.
 
-## Decision (proposed)
+## Decision
 
 1. PySide6 GUI, Fusion style with a dark palette, Python 3.11+.
 2. asyncssh for monitoring and management commands, one persistent connection per remote machine, inside a single asyncio worker thread with one task per machine. Snapshots reach the GUI through queued Qt signals.

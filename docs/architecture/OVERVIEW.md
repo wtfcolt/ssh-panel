@@ -1,8 +1,17 @@
 # Architecture Overview
 
-## Implemented architecture
+## Implemented architecture (2026-11-28)
 
-**None.** As of 2026-11-28 the repository contains documentation only. There is no source code, dependency manifest, or build tooling.
+Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST_ENVIRONMENT.md`).
+
+| Package | What exists |
+|---|---|
+| `ssh_panel.config` | `Machine` model (local or ssh; alias or explicit host/port/user/key path), validation, refusal of secret fields, JSON store with atomic writes (0600), XDG paths |
+| `ssh_panel.connections` | `SSHConnection` (asyncssh; key/agent auth only, passphrase in memory only, typed errors, command timeouts, connection-lost detection), `HostKeyStore` (known_hosts checking, unknown vs changed key, accept writes to ssh-panel's own file), `Backoff`, `keep_connected()` reconnect loop |
+| `ssh_panel.ui` | Dark Fusion theme; placeholder main window listing configured machines |
+| `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
+
+Not yet implemented: the worker thread and `MonitorService` (TD-015) and all collectors (Phase 2), history, terminal, management, alerts.
 
 ## Planned architecture (from the developer notes)
 
@@ -54,9 +63,9 @@ The notes require these to be separate logical components:
 5. **Low overhead** (NFR-03): collection should minimize SSH round trips and remote CPU cost.
 6. **Extensible collectors** (FR-MON-03): the collector abstraction must allow an agent-based collector later without changes to the UI or storage.
 
-## Proposed architecture (FND-01, awaiting owner approval)
+## Approved architecture (FND-01)
 
-Proposed 2026-11-28 from research RES-01..04. Nothing below is implemented. Decisions are TD-012..TD-018 in [`TECHNICAL_DECISIONS.md`](TECHNICAL_DECISIONS.md); summary in [ADR 0001](decisions/0001-core-stack-and-architecture.md).
+Proposed 2026-11-28 from research RES-01..04 and **approved by the owner on 2026-11-28**. Parts marked in the table above are implemented; the rest is the plan. Decisions are TD-012..TD-018 in [`TECHNICAL_DECISIONS.md`](TECHNICAL_DECISIONS.md); summary in [ADR 0001](decisions/0001-core-stack-and-architecture.md).
 
 ### Stack
 
@@ -68,6 +77,7 @@ Proposed 2026-11-28 from research RES-01..04. Nothing below is implemented. Deci
 | Terminals | pyside6-qtermwidget running the local shell or system `ssh <alias>` | RES-04 |
 | Metrics | Batched `/proc` + `df` read; same parsers for local and remote | RES-02 |
 | Configuration | JSON files in `$XDG_CONFIG_HOME/ssh-panel/` (stdlib only) | TD-018 |
+| SSH key passphrases | asyncssh `bcrypt` extra (needed for encrypted OpenSSH keys; found in FND-05) | FR-SSH-04 |
 | History | Not decided (RES-05); data directory `$XDG_DATA_HOME/ssh-panel/` reserved | RES-05 |
 | Tests | pytest; GUI tests with `QT_QPA_PLATFORM=offscreen`; SSH tests against a local sshd or asyncssh's test server | FND-04 |
 

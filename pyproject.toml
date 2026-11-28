@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssh-panel"
+version = "0.0.1"
+description = "Desktop app to monitor and manage Linux machines: the local machine directly, remote machines over agentless SSH"
+readme = "README.md"
+requires-python = ">=3.11"
+# License not chosen yet (inbox Q-11).
+dependencies = [
+    # GUI. Upper bound kept below the next minor until the terminal binding
+    # (pyside6-qtermwidget, Phase 4) fixes the exact version (RISK-05).
+    "PySide6-Essentials>=6.8,<6.13",
+    # Monitoring and management commands over SSH (TD-012).
+    # The bcrypt extra is required to open passphrase-protected OpenSSH keys (FR-SSH-04).
+    "asyncssh[bcrypt]>=2.21,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+ssh-panel = "ssh_panel.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "sshd: needs a real OpenSSH server (set SSH_PANEL_TEST_HOST to an ssh-config alias)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

@@ -4,7 +4,7 @@ Track known problems with: ID, description, severity, affected components, repro
 
 ## Open
 
-None. No application code exists yet.
+None. (FND-05 still needs verification on the real machines; tracked in the roadmap, not as an issue.)
 
 ## Risks to watch (not issues yet)
 
@@ -15,7 +15,7 @@ None. No application code exists yet.
 | RISK-03 | Embedded terminal widgets may be limited in the chosen GUI framework | TERM-01, TD-007 | RES-04 checked together with RES-01 |
 | RISK-05 | pyside6-qtermwidget is built for one exact PySide6 version (installing it downgraded 6.12.0 to 6.11.2) and has one maintainer | TERM-01, FND-02 | Pin PySide6 to the binding's version; keep terminal behind `TerminalSession`; fallback termqt (RES-04) |
 | RISK-06 | Using QTermWidget (GPLv2+/GPL-3.0) makes ssh-panel a GPL combined work if distributed | Licensing, PKG-01 | Owner chooses a GPL-compatible project license (Q-11) or the LGPL fallback termqt |
-| RISK-07 | asyncssh disables host key checking if passed `known_hosts=[]` or `None` (verified) | FND-05 | Never pass either; test that an unknown host is refused (TD-016) |
+| RISK-07 | asyncssh disables host key checking if passed `known_hosts=[]` or `None` (verified) | FND-05 | Mitigated: `SSHConnection` always passes a checker callable; tests cover unknown and changed keys (TD-016) |
 | RISK-04 | Service and log management may need privileges the SSH user lacks, and elevation is never automatic | MGMT-02/03 | RES-06 |
 
 ## Resolved
