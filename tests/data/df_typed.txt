@@ -1,0 +1,7 @@
+Filesystem     Type     1024-blocks      Used Available Capacity Mounted on
+tmpfs          tmpfs        1631116      2312   1628804       1% /run
+/dev/nvme0n1p2 ext4       490617784 211234560 254377412      46% /
+/dev/nvme0n1p2 ext4       490617784 211234560 254377412      46% /var/snap/bind
+/dev/nvme0n1p1 vfat          523248      6220    517028       2% /boot/efi
+/dev/sda1      ext4      1921724676 900000000 923945728      50% /mnt/My\040Disk
+overlay        overlay    490617784 211234560 254377412      46% /var/lib/docker/overlay2/x/merged

@@ -1,7 +1,8 @@
 """A small in-process SSH server for tests (FND-04), built on asyncssh's server API.
 
-Accepts public-key auth only, for keys listed in ``authorized``. Supports a few
-commands: ``echo <text>``, ``cat`` (echoes stdin), ``sleep <seconds>``, ``exit <n>``.
+Accepts public-key auth only, for keys listed in ``authorized``. Built-in commands:
+``echo <text>``, ``cat`` (echoes stdin), ``sleep <seconds>``, ``exit <n>``; any other
+command (e.g. ``sh -s`` with a script on stdin) runs for real on the test machine.
 """
 
 from __future__ import annotations
@@ -29,8 +30,19 @@ async def _handle(process: asyncssh.SSHServerProcess) -> None:
     elif cmd.startswith("exit "):
         process.exit(int(cmd.split()[1]))
     else:
-        process.stderr.write(f"unknown command: {cmd}\n")
-        process.exit(127)
+        # Anything else runs for real on this (Linux) test machine, like a real sshd,
+        # so the SSH collector can be tested end to end with its actual scripts.
+        stdin = await process.stdin.read() if cmd in ("sh -s",) else ""
+        proc = await asyncio.create_subprocess_shell(
+            cmd,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, err = await proc.communicate(stdin.encode())
+        process.stdout.write(out.decode(errors="replace"))
+        process.stderr.write(err.decode(errors="replace"))
+        process.exit(proc.returncode or 0)
 
 
 @dataclass
