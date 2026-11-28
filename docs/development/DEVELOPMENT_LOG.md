@@ -2,6 +2,13 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Phase 7 packaging (RES-07, PKG-01/02)
+
+- **Trigger:** owner: "move on to the next phase"; chose "Install script (recommended)" after RES-07.
+- **Research:** pyside6-qtermwidget pulls the full PySide6 (~650 MB installed); a PyInstaller one-folder bundle was 209 MB and worked (embedded terminal, local polling) but each update would re-download it; Flatpak/Snap sandboxes conflict with ssh and terminals.
+- **Work:** `scripts/install.sh` (user venv, launcher, `ssh-panel-update`, menu entry, SVG icon; no root, no pip timeout), `scripts/uninstall.sh` (keeps data unless `--all`), Help → Update (runs the update in an embedded terminal) and Help → About, version 0.1.0 single-sourced, `setDesktopFileName`. Install, re-run (no downloads), update from a git remote (0.1.0 → 0.1.1) and uninstall tested in the cloud.
+- **Desktop:** installed with the script (cached Qt wheels, no download); menu entry validated; installed app started offscreen; 121 passed. Fixes from that run: one main menu category only (desktop-file-validate hint), asyncssh INFO logging lowered to WARNING (one line per poll).
+
 ## 2026-11-28: Phase 5 management and Phase 6 alerts
 
 - **Trigger:** owner: "lets queue both phases up"; plan, Q-05, Q-07, Q-08, Q-11 approved on one decision card ("Approve as described").

@@ -26,6 +26,9 @@ def test_desktop_entry_and_icon():
     e = entry["Desktop Entry"]
     assert e["Exec"] == "@EXEC@" and e["Icon"] == "ssh-panel" and e["Terminal"] == "false"
     assert e["StartupWMClass"] == "ssh-panel" and e["Type"] == "Application"
+    main = {"AudioVideo", "Development", "Education", "Game", "Graphics", "Network", "Office",
+            "Science", "Settings", "System", "Utility"}  # fmt: skip
+    assert len(main & set(e["Categories"].strip(";").split(";"))) == 1  # one menu section
     assert ET.parse(ROOT / "packaging" / "ssh-panel.svg").getroot().tag.endswith("svg")
 
 

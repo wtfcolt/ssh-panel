@@ -113,7 +113,9 @@ def test_parse_services():
     assert svcs["cron.service"].description.startswith("Regular background")
     assert svcs["apache2.service"].load == "not loaded"  # installed but not loaded
     assert "getty@.service" not in svcs
-    assert "auditd.service" not in svcs  # referenced but not installed  # templates are not services you can start
+    assert (
+        "auditd.service" not in svcs
+    )  # referenced but not installed  # templates are not services you can start
     assert svcs["ssh.service"].name == "ssh"
     assert "systemd was not found" in c.parse_services(c.NO_SYSTEMD + "\n")
     container = "@@ssh-panel:units\nSystem has not been booted with systemd as init system (PID 1). Can't operate.\nFailed to connect to bus: Host is down\n@@ssh-panel:files\nssh.service enabled enabled\n"

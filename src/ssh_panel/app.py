@@ -62,6 +62,8 @@ def build_window(
 
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    # asyncssh logs every channel and command at INFO (one line per poll); keep its warnings.
+    logging.getLogger("asyncssh").setLevel(logging.WARNING)
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName("ssh-panel")
     app.setDesktopFileName("ssh-panel")  # matches ssh-panel.desktop (menu entry, taskbar)

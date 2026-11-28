@@ -6,6 +6,6 @@ Comment=Monitor and manage your Linux machines over SSH
 Exec=@EXEC@
 Icon=ssh-panel
 Terminal=false
-Categories=System;Monitor;Network;
+Categories=System;Monitor;
 Keywords=ssh;monitor;server;system;
 StartupWMClass=ssh-panel
