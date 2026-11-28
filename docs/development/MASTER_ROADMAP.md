@@ -21,13 +21,13 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-02 | Monitoring | M-2 | Completed 2026-11-28 |
 | PHASE-03 | Historical data | M-3 | Completed 2026-11-28 |
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
-| PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
-| PHASE-06 | Alerts and polish | M-6 | Awaiting Approval (feature set proposed) |
+| PHASE-05 | System management | M-5 | In Progress (approved 2026-11-28) |
+| PHASE-06 | Alerts and polish | M-6 | Not Started (approved 2026-11-28; after PHASE-05) |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. Owner's choice: PHASE-05 management or PHASE-06 alerts (each feature set needs approval).
+1. PHASE-05 management, then PHASE-06 alerts (both approved 2026-11-28; plan in `_notes_processed.md`, Q-05/Q-07/Q-11).
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -51,10 +51,10 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | RES-03 | SSH approach: Python SSH library vs system `ssh` (ControlMaster), for monitoring and terminals; agent support, passphrase keys, host key verification and known_hosts, reading `~/.ssh/config` aliases like `server`/`tvpc` | P1 | Completed 2026-11-28 | | [RES-03](../research/RES-03-ssh-approach.md); recommendation for Q-06 recorded in the inbox |
 | RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Completed 2026-11-28 | RES-01, RES-03 | [RES-04](../research/RES-04-embedded-terminal.md); risks RISK-05, RISK-06 |
 | RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Completed 2026-11-28 | RES-02 | [RES-05](../research/RES-05-history-storage.md); owner chose 2 s poll, 24 h raw, 1 year history (Q-03, Q-04) |
-| RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | Not Started | RES-03 | Research doc; proposal for Q-05 |
+| RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | In Progress | RES-03 | Research doc; proposal for Q-05 |
 | RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Not Started | RES-01 | Research doc; proposal for Q-09 |
 | RES-08 | Supported Linux distributions and versions (desktop and monitored machines), starting from the three real machines | P1 | Awaiting Clarification | Q-01 | Supported-platform list in REQUIREMENTS (TR-05) |
-| RES-09 | Notification providers beyond desktop notifications | P3 | Not Started | Q-07 | Research doc if owner wants more than desktop notifications |
+| RES-09 | Notification providers beyond desktop notifications | P3 | Deferred (owner chose desktop notifications only, Q-07) | Q-07 | Research doc if owner wants more than desktop notifications |
 
 ### Architecture and setup (implementation, needs approval)
 
@@ -102,22 +102,22 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | Awaiting Approval | MON-08 | FR-PROC-03, FR-MGMT-07 |
-| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | Awaiting Approval | RES-06, Q-05 | FR-MGMT-01/02/07 |
-| MGMT-03 | Inspect recent system logs | P2 | Awaiting Approval | RES-06 | FR-MGMT-03 |
-| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | Awaiting Approval | FND-05 | FR-MGMT-05/06 |
+| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | Not Started | MON-08 | FR-PROC-03, FR-MGMT-07 |
+| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | Not Started | RES-06, Q-05 | FR-MGMT-01/02/07 |
+| MGMT-03 | Inspect recent system logs | P2 | Not Started | RES-06 | FR-MGMT-03 |
+| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | Not Started | FND-05 | FR-MGMT-05/06 |
 
 ## PHASE-06: Alerts and polish (proposed feature set)
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | Awaiting Approval | HIST-01 | FR-ALRT-01/02 |
-| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | Awaiting Approval | MON-05 | FR-ALRT-03/04 |
-| ALRT-03 | Dashboard customization | P3 | Awaiting Approval | MON-03 | FR-DASH-05 |
-| ALRT-04 | Error handling and connection diagnostics | P2 | Awaiting Approval | MON-05 | NFR-06 |
-| ALRT-05 | Comprehensive testing pass against all three machines | P1 | Awaiting Approval | All above | Testing docs updated |
-| ALRT-06 | Config and layout backup/export | P3 | Awaiting Clarification | Q-08 | FR-MACH-05 |
-| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | Awaiting Approval | MON-03 | UX-04 |
+| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | Not Started | HIST-01 | FR-ALRT-01/02 |
+| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | Not Started | MON-05 | FR-ALRT-03/04 |
+| ALRT-03 | Dashboard customization | P3 | Not Started | MON-03 | FR-DASH-05 |
+| ALRT-04 | Error handling and connection diagnostics | P2 | Not Started | MON-05 | NFR-06 |
+| ALRT-05 | Comprehensive testing pass against all three machines | P1 | Not Started | All above | Testing docs updated |
+| ALRT-06 | Config and layout backup/export | P3 | Not Started | Q-08 | FR-MACH-05 |
+| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | Not Started | MON-03 | UX-04 |
 
 ## PHASE-07: Packaging and distribution
 

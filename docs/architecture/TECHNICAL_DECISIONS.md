@@ -75,3 +75,13 @@ Proposed 2026-11-28 from research RES-01..04. Full reasoning, measurements, and 
 - **Decision:** SQLite (stdlib `sqlite3`, WAL) at `$XDG_DATA_HOME/ssh-panel/history.sqlite3`, written by one dedicated thread fed by a queue; the GUI never touches the database. One `samples` table (WITHOUT ROWID, key machine/tier/ts) holds three tiers: every poll, 1-minute averages, 15-minute averages. Disk usage per mount goes to a `disks` table every 15 minutes. Maintenance every 60 s builds rollups of finished buckets and deletes rows past retention.
 - **Defaults (owner choice "2s poll, 1 day full, 1 year"):** poll every 2 s; every sample kept 24 h; 1-minute averages 30 days; 15-minute averages 365 days. All configurable in Settings. History is recorded only while the app runs.
 - **Why:** no server or dependency; measured 129,600 inserts in 0.31 s, a 24 h query in 18 ms, about 8 to 9 MB per machine at steady state ([RES-05](../research/RES-05-history-storage.md)).
+
+### TD-020: Management actions and privileges (Approved 2026-11-28, Q-05)
+
+- **Decision:** Service and log management is systemd only (`systemctl`, `journalctl`). Every management action runs as the configured SSH user (or the local user) over a separate, explicit action path, never from the monitoring poll. Destructive actions (end process, stop/restart service, custom commands) are confirmed first. When an action needs root, the app does not elevate: it offers to open `sudo <command>` in an embedded terminal, where the owner types the sudo password into sudo itself. The app never sees, stores, or pipes a sudo password.
+- **Why:** keeps the rules "never store passwords" and "never elevate automatically" while still making root-only actions one click plus the owner's own password.
+
+### TD-021: Alerts, license (Approved 2026-11-28, Q-07, Q-11)
+
+- **Alerts:** desktop notifications only (freedesktop notifications through Qt's tray icon); thresholds evaluated on the GUI side from snapshots already collected (no extra remote load). Defaults: CPU > 90 % for 5 min, memory > 90 %, any disk > 90 %, offline and back online.
+- **License:** GPL-3.0, compatible with QTermWidget (RISK-06).

@@ -78,6 +78,32 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 - **Disposition:** Approved and implemented: SQLite; 2 s poll; every sample 24 h, 1-minute averages 30 days, 15-minute averages 365 days. Background collection was not asked for, so history is recorded only while the app runs; a background collector would need its own approval.
 ---
 
+## Q-05, Q-07, Q-11 and the Phase 5/6 feature sets
+
+- **Processed:** 2026-11-28
+- **Original:** Q-05 "Should service management use systemd exclusively at first?" (and how privileged actions should work). Q-07 "Alerts: desktop notifications only at first, or other providers too?" Q-11 "Project license". The owner asked to "queue both phases up" (PHASE-05, PHASE-06).
+- **Answer:** The owner chose "Approve as described" on a decision card that proposed: MGMT-01..04 and ALRT-01..07; systemd only; actions run as the SSH user, and anything needing root opens `sudo <command>` in an embedded terminal where the owner types the sudo password (the app never handles it); desktop notifications only; default thresholds CPU > 90 % for 5 min, memory > 90 %, any disk > 90 %, plus offline/back-online alerts; tray icon; connection diagnostics; reorder/hide cards; export/import of machines and settings without secrets (also answers Q-08, original below); a final testing pass; GPL-3.0 license. Real-machine tests stay read-only; any stop/kill/restart on `server` or `tvpc` needs a separate yes.
+- **Docs updated:** roadmap PHASE-05/06, TD-020, TD-021, KNOWN_ISSUES RISK-06.
+- **Disposition:** Approved; implementation authorized. Original question texts:
+
+### Q-08: Should machine configurations and dashboard layouts be exportable / backed up? **NEEDS MY INPUT**
+- **Why it matters:** Affects config file format choice early (FND-03). Exports must never include secrets.
+- **Suggestion:** Yes, as a plain-text config file you can copy; add explicit export later (ALRT-06).
+
+### Q-05: Should service management use systemd exclusively at first? **NEEDS MY INPUT**
+- **Why it matters:** Supporting other init systems multiplies work. Also, start/stop/restart usually needs root, and the app never elevates automatically, so how should privileged actions work (for example, an explicit `sudo` prompt you approve each time, or only what your SSH user may do)?
+- **Suggestion:** systemd only at first, if all three machines use it (see Q-01).
+
+### Q-07: Alerts: desktop notifications only at first, or other providers too? **NEEDS MY INPUT**
+- **Suggestion:** Desktop notifications only for the first release; list any others you want later (email, phone push, chat).
+
+### Q-11: Project license (new, from RES-04) **NEEDS MY INPUT**
+- **Why it matters:** The only mature embedded terminal for PySide6 (QTermWidget) is GPL. Using it makes ssh-panel a GPL program if you ever distribute it. For personal use it changes nothing.
+- **Options:** GPL-3.0 for ssh-panel (recommended, keeps QTermWidget), or a permissive license with the weaker pure-Python terminal termqt (LGPL).
+- **Suggestion:** GPL-3.0.
+
+---
+
 ## Appendix A: N-001: General software development repository, initial setup
 
 <details>

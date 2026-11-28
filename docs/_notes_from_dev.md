@@ -91,28 +91,12 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ### Q-02: How should remote metrics be retrieved efficiently? (researched, approve with FND-01)
 - [RES-02](research/RES-02-remote-metrics.md): one batched `sh -s` script per poll over a persistent connection, reading `/proc` and `df`. Measured about 12 ms of remote CPU and 4 KB per poll; at a 2 s interval about 0.6 % of one core. Part of the FND-01 proposal (TD-014).
 
-### Q-05: Should service management use systemd exclusively at first? **NEEDS MY INPUT**
-- **Why it matters:** Supporting other init systems multiplies work. Also, start/stop/restart usually needs root, and the app never elevates automatically, so how should privileged actions work (for example, an explicit `sudo` prompt you approve each time, or only what your SSH user may do)?
-- **Suggestion:** systemd only at first, if all three machines use it (see Q-01).
-
-### Q-07: Alerts: desktop notifications only at first, or other providers too? **NEEDS MY INPUT**
-- **Suggestion:** Desktop notifications only for the first release; list any others you want later (email, phone push, chat).
-
-### Q-08: Should machine configurations and dashboard layouts be exportable / backed up? **NEEDS MY INPUT**
-- **Why it matters:** Affects config file format choice early (FND-03). Exports must never include secrets.
-- **Suggestion:** Yes, as a plain-text config file you can copy; add explicit export later (ALRT-06).
-
 ### Q-09: How should updates and distribution be handled? **NEEDS MY INPUT** (low priority)
 - **Suggestion:** Run from source for personal use until M-6, then decide on packaging (RES-07).
 
 ### Q-10: Confirm documentation file names (from N-001 vs this inbox's header). **NEEDS MY INPUT**
 - **Conflict:** The setup template (N-001) asked for root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` and `docs/CURRENT_STATE.md`. This inbox's header uses `docs/_notes_from_dev.md`, `docs/_notes_processed.md`, and `CURRENT_STATUS.md`.
 - **What was done:** Kept this inbox's names, since the file already existed and the template says to adapt to existing structure (TD-011, proposed). Say if you want the template's names instead; renaming is quick.
-
-### Q-11: Project license (new, from RES-04) **NEEDS MY INPUT**
-- **Why it matters:** The only mature embedded terminal for PySide6 (QTermWidget) is GPL. Using it makes ssh-panel a GPL program if you ever distribute it. For personal use it changes nothing.
-- **Options:** GPL-3.0 for ssh-panel (recommended, keeps QTermWidget), or a permissive license with the weaker pure-Python terminal termqt (LGPL).
-- **Suggestion:** GPL-3.0.
 
 ---
 
