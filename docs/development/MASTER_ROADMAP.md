@@ -1,0 +1,138 @@
+# Master Roadmap
+
+The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" in the developer notes (processed 2026-11-28), with a research phase made explicit and packaging added.
+
+> The notes say: "These phases are a proposed roadmap, not authorization to implement every feature immediately. Research and document the architecture before beginning implementation."
+
+## Conventions
+
+- **IDs:** `PHASE-NN` for phases, `M-N` for milestones (see [`MILESTONES.md`](MILESTONES.md)), `RES-NN` research, and `<AREA>-NN` tasks (FND, MON, HIST, TERM, MGMT, ALRT, PKG, DOC). Requirement IDs (FR-, NFR-, TR-, UX-) are in [`../project/REQUIREMENTS.md`](../project/REQUIREMENTS.md). Question IDs (Q-NN) are in the inbox's NEEDS MY INPUT section.
+- **Statuses:** Not Started, In Progress, Blocked, Awaiting Approval, Awaiting Clarification, Completed, Deferred.
+- **Kind:** *Research* tasks are authorized now. *Implementation* tasks are **Awaiting Approval** until the owner approves the Phase 1 architecture (M-1). Proposed features ("investigate" in the notes) need their own approval even after M-1.
+- **Priority:** P1 (needed for the first usable version), P2 (planned), P3 (later or nice to have).
+- Never mark a task Completed without verification.
+
+## Overview
+
+| Phase | Name | Milestone | Status |
+|---|---|---|---|
+| PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
+| PHASE-01 | Foundation: research, architecture, project setup | M-1 | Not Started |
+| PHASE-02 | Monitoring | M-2 | Awaiting Approval |
+| PHASE-03 | Historical data | M-3 | Awaiting Approval |
+| PHASE-04 | Terminal | M-4 | Awaiting Approval |
+| PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
+| PHASE-06 | Alerts and polish | M-6 | Awaiting Approval (feature set proposed) |
+| PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
+
+## Next up
+
+1. Owner answers to the NEEDS MY INPUT questions in [`../_notes_from_dev.md`](../_notes_from_dev.md), especially Q-01, Q-06, Q-10.
+2. RES-01, RES-02, RES-03, RES-04 (they decide the core stack).
+3. FND-01 architecture proposal for approval.
+
+---
+
+## PHASE-00: Documentation foundation
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| DOC-01 | Create documentation structure, CLAUDE.md, README, inbox workflow | Completed 2026-11-28 | Verified by review of file set and links |
+| DOC-02 | Process initial developer notes into docs | Completed 2026-11-28 | See `_notes_processed.md` |
+| DOC-03 | Confirm documentation conventions (TD-011) | Awaiting Clarification | Q-10 |
+
+## PHASE-01: Foundation (research, architecture, setup)
+
+### Research (authorized)
+
+| ID | Task | Pri | Status | Depends on | Completion criteria |
+|---|---|---|---|---|---|
+| RES-01 | Confirm GUI framework (PySide6 preferred): Linux support, dark theming, charts/graphs options, licensing, packaging impact | P1 | Not Started | | `docs/research/RES-01-*.md` with recommendation; TD-007 updated |
+| RES-02 | Efficient agentless remote metrics: which utilities / `/proc` files, batching many reads into one command per poll, persistent connection vs per-poll, remote overhead, parsing robustness across distros | P1 | Not Started | | Research doc with proposed collection method and measured or reasoned cost per poll |
+| RES-03 | SSH approach: Python SSH library vs system `ssh` (ControlMaster), for monitoring and terminals; agent support, passphrase keys, host key verification and known_hosts, reading `~/.ssh/config` aliases like `server`/`tvpc` | P1 | Not Started | | Research doc with recommendation; answers Q-06 |
+| RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Not Started | RES-01, RES-03 | Research doc with recommended approach and a known-risk list |
+| RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Not Started | RES-02 | Research doc; proposed defaults for Q-03, Q-04 |
+| RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | Not Started | RES-03 | Research doc; proposal for Q-05 |
+| RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Not Started | RES-01 | Research doc; proposal for Q-09 |
+| RES-08 | Supported Linux distributions and versions (desktop and monitored machines), starting from the three real machines | P1 | Awaiting Clarification | Q-01 | Supported-platform list in REQUIREMENTS (TR-05) |
+| RES-09 | Notification providers beyond desktop notifications | P3 | Not Started | Q-07 | Research doc if owner wants more than desktop notifications |
+
+### Architecture and setup (implementation, needs approval)
+
+| ID | Task | Pri | Status | Depends on | Completion criteria |
+|---|---|---|---|---|---|
+| FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Not Started | RES-01..04 | `architecture/OVERVIEW.md` updated, ADRs written, owner approval recorded |
+| FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Awaiting Approval | FND-01 | App skeleton starts an empty dark window; setup documented |
+| FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Awaiting Approval | FND-01 | Configs persist and reload; tests pass |
+| FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Awaiting Approval | FND-02 | Test suite runs; `docs/testing/` updated |
+| FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | Awaiting Approval | FND-01, RES-03 | Connects to `server` and `tvpc`; fingerprint mismatch is refused; reconnect verified |
+
+## PHASE-02: Monitoring
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| MON-01 | Local collector (direct system interfaces) | P1 | Awaiting Approval | FND-01 | FR-MON-01, FR-DASH-03 |
+| MON-02 | SSH collector (agentless, standard utilities) | P1 | Awaiting Approval | FND-05, RES-02 | FR-MON-02, FR-DASH-03 |
+| MON-03 | Overview dashboard: all machines at once | P1 | Awaiting Approval | MON-01 | FR-DASH-01, UX-01/02 |
+| MON-04 | Tabbed per-machine views and detailed machine views | P1 | Awaiting Approval | MON-03 | FR-DASH-02, FR-DASH-04 |
+| MON-05 | Connection status display and automatic reconnection; failure isolation | P1 | Awaiting Approval | MON-02 | FR-MON-04/05, NFR-01 |
+| MON-06 | Machine settings UI: add/edit/remove machines | P1 | Awaiting Approval | FND-03 | FR-MACH-03/04 |
+| MON-07 | In-app SSH setup and troubleshooting guide | P2 | Awaiting Approval | FND-05 | FR-SSH-07 |
+| MON-08 | Process list: PID, name, owner, CPU/memory, sorting (read-only) | P1 | Awaiting Approval | MON-01, MON-02 | FR-PROC-01/02 |
+| MON-09 | Storage devices and network activity views | P1 | Awaiting Approval | MON-01, MON-02 | FR-MON-07/08 |
+
+## PHASE-03: Historical data
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | Awaiting Approval | RES-05, MON-01 | FR-HIST-01/03/04 |
+| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | Awaiting Approval | HIST-01 | FR-HIST-02, FR-DASH-04 |
+| HIST-03 | Configurable polling interval and retention | P2 | Awaiting Approval | HIST-01, Q-04 | FR-MON-09, FR-HIST-06 |
+| HIST-04 | Last-known metrics for unavailable machines | P2 | Awaiting Approval | HIST-01 | FR-HIST-05 |
+
+## PHASE-04: Terminal
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | Awaiting Approval | RES-04, FND-05 | FR-TERM-01/02/09/11 |
+| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | Awaiting Approval | TERM-01 | FR-TERM-03/04/05 |
+| TERM-03 | Command history, copy/paste, reconnection | P2 | Awaiting Approval | TERM-01 | FR-TERM-06/07/08 |
+| TERM-04 | Open machine in an external terminal application | P2 | Awaiting Approval | RES-04 | FR-TERM-10 |
+
+## PHASE-05: System management (proposed feature set, "investigate")
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | Awaiting Approval | MON-08 | FR-PROC-03, FR-MGMT-07 |
+| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | Awaiting Approval | RES-06, Q-05 | FR-MGMT-01/02/07 |
+| MGMT-03 | Inspect recent system logs | P2 | Awaiting Approval | RES-06 | FR-MGMT-03 |
+| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | Awaiting Approval | FND-05 | FR-MGMT-05/06 |
+
+## PHASE-06: Alerts and polish (proposed feature set)
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | Awaiting Approval | HIST-01 | FR-ALRT-01/02 |
+| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | Awaiting Approval | MON-05 | FR-ALRT-03/04 |
+| ALRT-03 | Dashboard customization | P3 | Awaiting Approval | MON-03 | FR-DASH-05 |
+| ALRT-04 | Error handling and connection diagnostics | P2 | Awaiting Approval | MON-05 | NFR-06 |
+| ALRT-05 | Comprehensive testing pass against all three machines | P1 | Awaiting Approval | All above | Testing docs updated |
+| ALRT-06 | Config and layout backup/export | P3 | Awaiting Clarification | Q-08 | FR-MACH-05 |
+
+## PHASE-07: Packaging and distribution
+
+| ID | Task | Pri | Status | Depends on | Requirements |
+|---|---|---|---|---|---|
+| PKG-01 | Packaging and installation method | P3 | Awaiting Clarification | RES-07, Q-09 | TR-06 |
+| PKG-02 | Update mechanism | P3 | Awaiting Clarification | PKG-01, Q-09 | TR-06 |
+
+## Future / deferred
+
+| ID | Idea | Status |
+|---|---|---|
+| FUT-01 | Optional lightweight monitoring agent (collector interface must allow it) | Deferred |
+| FUT-02 | Windows compatibility | Deferred (not an initial requirement) |
+
+## Change history
+
+- 2026-11-28: Roadmap created from developer notes.
