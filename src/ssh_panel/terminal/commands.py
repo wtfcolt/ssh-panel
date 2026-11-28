@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pwd
+import shlex
 import shutil
 from pathlib import Path
 
@@ -40,8 +41,17 @@ def ssh_args(machine: Machine) -> list[str]:
     return [*args, "--", machine.host]
 
 
-def session_command(machine: Machine) -> tuple[str, list[str]]:
-    """(program, args) for an embedded session."""
+def session_command(machine: Machine, script: str | None = None) -> tuple[str, list[str]]:
+    """(program, args) for an embedded session.
+
+    Without ``script``: the user's login shell (local) or ``ssh host``. With ``script``:
+    a one-off session that runs it with ``sh`` (used for actions the user chose to run
+    with sudo, where they type the password into sudo in this terminal; TD-020).
+    """
     if machine.kind is MachineKind.LOCAL:
-        return user_shell(), []
-    return shutil.which("ssh") or "ssh", ssh_args(machine)
+        return (user_shell(), []) if script is None else ("/bin/sh", ["-c", script])
+    ssh = shutil.which("ssh") or "ssh"
+    if script is None:
+        return ssh, ssh_args(machine)
+    # -t: sudo needs a terminal to ask for the password.
+    return ssh, ["-t", *ssh_args(machine), "sh -c " + shlex.quote(script)]

@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMenu,
+    QMessageBox,
     QPushButton,
     QTableView,
     QTableWidget,
@@ -22,10 +24,18 @@ from PySide6.QtWidgets import (
 )
 
 from ssh_panel.config.models import MachineKind
+from ssh_panel.management import commands as mc
 from ssh_panel.monitoring.models import Health, ProcessInfo
 from ssh_panel.ui import format as fmt
 from ssh_panel.ui.dashboard import ACTION_LABELS
 from ssh_panel.ui.history_view import HistoryView
+from ssh_panel.ui.management_view import (
+    CommandsView,
+    LogsView,
+    ServicesView,
+    confirm,
+    offer_sudo,
+)
 from ssh_panel.ui.state import MachineState
 from ssh_panel.ui.theme import COLORS
 from ssh_panel.ui.widgets import StatusBadge, UsageBar
@@ -60,7 +70,10 @@ def _table(headers: list[str]) -> QTableWidget:
 
 
 class ProcessTable(QWidget):
-    """Read-only process list, sortable by CPU and memory (FR-PROC-01/02)."""
+    """Process list, sortable by CPU and memory (FR-PROC-01/02), with an explicit,
+    confirmed End process action (MGMT-01)."""
+
+    end_requested = Signal(int, str)  # pid, name
 
     COLUMNS = ["PID", "User", "CPU %", "Mem %", "Memory", "Name"]
 
@@ -82,6 +95,13 @@ class ProcessTable(QWidget):
         self.view.setAlternatingRowColors(True)
         self.view.horizontalHeader().setStretchLastSection(True)
         self.view.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        self.view.setSelectionMode(QTableView.SelectionMode.SingleSelection)
+        self.view.selectionModel().selectionChanged.connect(lambda *_: self._update_button())
+        self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.view.customContextMenuRequested.connect(self._context_menu)
+        self.end_button = QPushButton("End process…")
+        self.end_button.setEnabled(False)
+        self.end_button.clicked.connect(self._request_end)
         self.filter = QLineEdit()
         self.filter.setPlaceholderText("Filter by name, user or PID")
         self.filter.textChanged.connect(self.proxy.setFilterFixedString)
@@ -90,14 +110,47 @@ class ProcessTable(QWidget):
         top = QHBoxLayout()
         top.addWidget(self.filter, 1)
         top.addWidget(self.info)
+        top.addWidget(self.end_button)
         layout = QVBoxLayout(self)
         layout.addLayout(top)
         layout.addWidget(self.view)
+
+    def selected(self) -> tuple[int, str] | None:
+        rows = self.view.selectionModel().selectedRows()
+        if not rows:
+            return None
+        src = self.proxy.mapToSource(rows[0])
+        pid = src.siblingAtColumn(0).data(Qt.ItemDataRole.UserRole)
+        name = src.siblingAtColumn(5).data(Qt.ItemDataRole.DisplayRole)
+        return int(pid), str(name)
+
+    def _update_button(self) -> None:
+        sel = self.selected()
+        self.end_button.setEnabled(sel is not None and sel[0] > 1)
+
+    def _request_end(self) -> None:
+        sel = self.selected()
+        if sel is not None and sel[0] > 1:
+            self.end_requested.emit(*sel)
+
+    def _context_menu(self, pos) -> None:
+        if self.selected() is None:
+            return
+        menu = QMenu(self)
+        menu.addAction("End process…", self._request_end)
+        menu.exec(self.view.viewport().mapToGlobal(pos))
+
+    def select_pid(self, pid: int) -> None:
+        for r in range(self.proxy.rowCount()):
+            if self.proxy.index(r, 0).data(Qt.ItemDataRole.UserRole) == pid:
+                self.view.selectRow(r)
+                return
 
     def set_processes(self, procs: list[ProcessInfo] | str) -> None:
         if isinstance(procs, str):
             self.info.setText(procs)
             return
+        keep = self.selected()  # survive the refresh every few seconds
         self.model.setRowCount(0)
         for pr in procs:
             row = []
@@ -118,6 +171,9 @@ class ProcessTable(QWidget):
                 row.append(item)
             self.model.appendRow(row)
         self.info.setText(f"{len(procs)} processes · refreshes every {PROCESS_REFRESH_MS // 1000}s")
+        if keep is not None:
+            self.select_pid(keep[0])
+        self._update_button()
 
 
 class MachineView(QWidget):
@@ -125,10 +181,17 @@ class MachineView(QWidget):
     action_requested = Signal(str)
     terminal_requested = Signal(str)
     external_terminal_requested = Signal(str)
+    # machine id, script, title: one-off terminal session (sudo actions, TD-020)
+    terminal_script_requested = Signal(str, str, str)
 
-    def __init__(self, state: MachineState, parent=None) -> None:
+    def __init__(self, state: MachineState, parent=None, management=None) -> None:
         super().__init__(parent)
         self.machine_id = state.machine.id
+        self.machine_name = state.machine.name
+        self.management = management
+        self._end_requests: dict[int, tuple[int, str, bool]] = {}
+        if management is not None:
+            management.finished.connect(self._on_management)
         self.title = QLabel()
         self.title.setStyleSheet("font-size: 20px; font-weight: 600;")
         self.badge = StatusBadge()
@@ -192,13 +255,24 @@ class MachineView(QWidget):
         self.disks = _table(["Mount", "Device", "Type", "Size", "Used", "Free", "Use"])
         self.network = _table(["Interface", "Download", "Upload", "Received", "Sent"])
         self.processes = ProcessTable()
+        self.processes.end_requested.connect(self.end_process)
         self.history = HistoryView(self.machine_id)
+        name = state.machine.name
+        self.services = ServicesView(self.machine_id, name, management)
+        self.logs = LogsView(self.machine_id, name, management)
+        self.commands = CommandsView(self.machine_id, name, management)
+        self.services.logs_requested.connect(self._show_unit_logs)
+        for section in (self.services, self.logs, self.commands):
+            section.terminal_requested.connect(self.terminal_script_requested)
         self.sections = QTabWidget()
         self.sections.addTab(self.history, "History")
         self.sections.addTab(self.disks, "Storage")
         self.sections.addTab(self.network, "Network")
         self.sections.addTab(self.processes, "Processes")
-        self.sections.currentChanged.connect(lambda _i: self._maybe_request_processes())
+        self.sections.addTab(self.services, "Services")
+        self.sections.addTab(self.logs, "Logs")
+        self.sections.addTab(self.commands, "Commands")
+        self.sections.currentChanged.connect(lambda _i: self._section_shown())
 
         layout = QVBoxLayout(self)
         layout.addLayout(header)
@@ -220,8 +294,61 @@ class MachineView(QWidget):
         if self._processes_visible():
             self.processes_requested.emit(self.machine_id)
 
+    def _section_shown(self) -> None:
+        self._maybe_request_processes()
+        current = self.sections.currentWidget()
+        # Services and logs load the first time their tab is opened, then on Refresh.
+        if current in (self.services, self.logs) and not current.loaded:
+            current.refresh()
+
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
+        self._section_shown()
+
+    def _show_unit_logs(self, unit: str) -> None:
+        self.sections.setCurrentWidget(self.logs)
+        self.logs.show_unit(unit)
+
+    # ---- end process (MGMT-01) ------------------------------------------------------------
+
+    def end_process(self, pid: int, name: str, force: bool = False) -> None:
+        if self.management is None or pid <= 1:
+            return
+        how = "force it to stop immediately (SIGKILL)" if force else "ask it to stop (SIGTERM)"
+        if not confirm(
+            self,
+            "Force kill process" if force else "End process",
+            f"End {name} (PID {pid}) on {self.machine_name}?\n\nThis will {how}. "
+            "Unsaved work in that program may be lost.",
+            "Force kill" if force else "End process",
+        ):
+            return
+        self.processes.info.setText(f"Ending {name} ({pid})…")
+        request_id = self.management.end_process(self.machine_id, pid, name, force)
+        self._end_requests[request_id] = (pid, name, force)
+
+    def _on_management(self, request_id: int, _machine_id: str, payload) -> None:
+        context = self._end_requests.pop(request_id, None)
+        if context is None:
+            return
+        pid, name, force = context
+        if isinstance(payload, str):
+            self.processes.info.setText(payload)
+            QMessageBox.warning(self, "End process", payload)
+            return
+        self.processes.info.setText(payload.message)
+        if payload.still_running and not force:
+            self.end_process(pid, name, force=True)
+        elif payload.needs_root:
+            argv = mc.kill_argv(pid, force)
+            if offer_sudo(self, self.machine_name, payload.message, argv):
+                self.terminal_script_requested.emit(
+                    self.machine_id,
+                    mc.terminal_script(mc.sudo_argv(argv)),
+                    f"sudo kill {pid}",
+                )
+        elif not payload.ok:
+            QMessageBox.warning(self, "End process", payload.message)
         self._maybe_request_processes()
 
     def set_processes(self, procs) -> None:

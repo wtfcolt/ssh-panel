@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 
 from PySide6.QtGui import QAction, QKeySequence
@@ -39,6 +40,7 @@ class MainWindow(QMainWindow):
         history=None,
         settings=None,
         settings_store=None,
+        management=None,
     ) -> None:
         super().__init__()
         self.setWindowTitle(f"ssh-panel {__version__}")
@@ -48,6 +50,7 @@ class MainWindow(QMainWindow):
         self.history = history
         self.settings = settings or AppSettings()
         self.settings_store = settings_store
+        self.management = management
         self.states: dict[str, MachineState] = {}
         self.views: dict[str, MachineView] = {}
         self._series_requests: dict[int, float] = {}
@@ -135,11 +138,14 @@ class MainWindow(QMainWindow):
         view = self.views.get(machine_id)
         if view is None:
             state = self.states[machine_id]
-            view = MachineView(state)
+            view = MachineView(state, management=self.management)
             view.processes_requested.connect(self._request_processes)
             view.action_requested.connect(self.handle_action)
             view.terminal_requested.connect(self.open_terminal)
             view.external_terminal_requested.connect(self.open_external_terminal)
+            view.terminal_script_requested.connect(self.open_terminal_script)
+            view.commands.set_saved(self.settings.saved_commands)
+            view.commands.saved_changed.connect(self.set_saved_commands)
             view.history.series_requested.connect(self._request_series)
             view.history.disks_requested.connect(self._request_disks)
             self.views[machine_id] = view
@@ -164,6 +170,27 @@ class MainWindow(QMainWindow):
         session = self.terminals.open_session(state.machine)
         self.tabs.setCurrentWidget(self.terminals)
         return session
+
+    def open_terminal_script(self, machine_id: str, script: str, title: str):
+        """One-off terminal session, e.g. a sudo command the user chose to run (TD-020)."""
+        state = self.states.get(machine_id)
+        if state is None:
+            return None
+        session = self.terminals.open_session(state.machine, script=script, title=title)
+        self.tabs.setCurrentWidget(self.terminals)
+        return session
+
+    def set_saved_commands(self, saved: list) -> None:
+        new = dataclasses.replace(self.settings, saved_commands=list(saved))
+        try:
+            if self.settings_store is not None:
+                self.settings_store.save(new)
+        except (ConfigError, OSError) as exc:
+            QMessageBox.critical(self, "Could not save", str(exc))
+            return
+        self.settings = new
+        for view in self.views.values():
+            view.commands.set_saved(new.saved_commands)
 
     def open_external_terminal(self, machine_id: str) -> None:
         state = self.states.get(machine_id)

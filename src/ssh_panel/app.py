@@ -13,6 +13,7 @@ from ssh_panel.config.settings import AppSettings, SettingsStore
 from ssh_panel.config.store import default_machines
 from ssh_panel.connections.hostkeys import HostKeyStore
 from ssh_panel.history.store import HistoryStore
+from ssh_panel.management.service import ManagementService
 from ssh_panel.monitoring.service import MonitorService
 from ssh_panel.ui.main_window import MainWindow, retention_from
 from ssh_panel.ui.theme import apply_dark_theme
@@ -46,6 +47,7 @@ def build_window(paths: AppPaths | None = None, start_monitoring: bool = True) -
         history=history,
         settings=settings,
         settings_store=settings_store,
+        management=ManagementService(service),
     )
     if start_monitoring:
         history.start()

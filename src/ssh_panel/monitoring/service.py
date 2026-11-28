@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import itertools
 import logging
+import os
 import threading
 import time
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from ssh_panel.config.models import Machine, MachineKind
 from ssh_panel.connections.backoff import Backoff
@@ -26,7 +28,7 @@ from ssh_panel.connections.errors import (
     SSHPanelConnectionError,
 )
 from ssh_panel.connections.hostkeys import HostKeyStore
-from ssh_panel.connections.ssh import SSHConnection
+from ssh_panel.connections.ssh import CommandResult, SSHConnection
 from ssh_panel.monitoring.collectors import LocalCollector, SSHCollector
 from ssh_panel.monitoring.models import Health, MachineStatus
 
@@ -40,6 +42,9 @@ class MonitorService(QObject):
     static_info = Signal(str, object)  # machine id, StaticInfo
     status = Signal(str, object)  # machine id, MachineStatus
     processes = Signal(str, object)  # machine id, list[ProcessInfo] or str (error)
+    # request id, machine id, CommandResult or str (error). Only for explicit management
+    # actions (TD-020); monitoring itself never uses it.
+    command_done = Signal(int, str, object)
 
     def __init__(
         self,
@@ -59,6 +64,7 @@ class MonitorService(QObject):
         self._thread: threading.Thread | None = None
         self._workers: dict[str, _MachineWorker] = {}
         self._ready = threading.Event()
+        self._request_ids = itertools.count(1)
 
     # ---- lifecycle (GUI thread) -----------------------------------------------------------
 
@@ -120,6 +126,31 @@ class MonitorService(QObject):
 
     def request_processes(self, machine_id: str) -> None:
         self._submit(self._call(machine_id, "send_processes"))
+
+    def run_script(self, machine_id: str, script: str, timeout: float = 30.0) -> int:
+        """Run ``script`` with ``sh -s`` on the machine as the configured user, once.
+
+        Used only by management actions the user asked for. Never adds sudo. The result
+        arrives as ``command_done(request_id, machine_id, CommandResult | str)``.
+        """
+        request_id = next(self._request_ids)
+        if self._loop is None:
+            # Deliver later, like a real result, so callers can register the id first.
+            QTimer.singleShot(
+                0,
+                lambda: self.command_done.emit(request_id, machine_id, "Monitoring is not running"),
+            )
+        else:
+            self._submit(self._run_script(request_id, machine_id, script, timeout))
+        return request_id
+
+    async def _run_script(self, request_id, machine_id, script, timeout) -> None:
+        worker = self._workers.get(machine_id)
+        if worker is None:
+            self.command_done.emit(request_id, machine_id, "Unknown machine")
+            return
+        result = await worker.run_script(script, timeout)
+        self.command_done.emit(request_id, machine_id, result)
 
     # ---- worker-thread side --------------------------------------------------------------
 
@@ -206,6 +237,18 @@ class _MachineWorker:
             self.service.processes.emit(self.id, f"Could not read processes: {exc}")
             return
         self.service.processes.emit(self.id, procs)
+
+    async def run_script(self, script: str, timeout: float) -> CommandResult | str:
+        try:
+            if self.machine.kind is MachineKind.LOCAL:
+                return await asyncio.wait_for(_run_local_script(script), timeout)
+            if not self._online or self._conn is None:
+                return f"{self.machine.name} is not connected"
+            return await self._conn.run("sh -s", input=script, timeout=timeout)
+        except TimeoutError:
+            return f"The command did not finish within {timeout:.0f} s"
+        except Exception as exc:  # noqa: BLE001 - reported to the UI, never fatal
+            return f"Could not run the command: {exc}"
 
     # ---- main loops ---------------------------------------------------------------------
 
@@ -312,3 +355,23 @@ class _MachineWorker:
         if isinstance(error, AuthenticationFailed):
             return MachineStatus(Health.NEEDS_ACTION, str(error), action="auth")
         return MachineStatus(Health.NEEDS_ACTION, str(error), action="other")
+
+
+async def _run_local_script(script: str) -> CommandResult:
+    proc = await asyncio.create_subprocess_exec(
+        "sh", "-s",
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE, env={**os.environ, "LC_ALL": "C"},
+        start_new_session=True,  # no controlling terminal: sudo cannot prompt here
+    )  # fmt: skip
+    try:
+        out, err = await proc.communicate(script.encode())
+    except asyncio.CancelledError:
+        with contextlib.suppress(ProcessLookupError):
+            proc.kill()
+        raise
+    return CommandResult(
+        proc.returncode,
+        out.decode("utf-8", errors="replace"),
+        err.decode("utf-8", errors="replace"),
+    )

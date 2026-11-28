@@ -33,9 +33,13 @@ class TerminalSession(QWidget):
     title_changed = Signal(str)
     ended = Signal()
 
-    def __init__(self, machine: Machine, parent=None) -> None:
+    def __init__(
+        self, machine: Machine, parent=None, script: str | None = None, title: str = ""
+    ) -> None:
         super().__init__(parent)
         self.machine = machine
+        self.script = script  # one-off command session (TD-020) instead of a shell
+        self.title = title
         self.term = None
         self.stack = QStackedWidget()
         self.ended_page = QWidget()
@@ -71,6 +75,8 @@ class TerminalSession(QWidget):
 
     @property
     def label(self) -> str:
+        if self.title:
+            return f"{self.machine.name}: {self.title}"
         kind = "local" if self.machine.kind is MachineKind.LOCAL else "ssh"
         return f"{self.machine.name} ({kind})"
 
@@ -81,7 +87,7 @@ class TerminalSession(QWidget):
         if self.term is not None:
             self.stack.removeWidget(self.term)
             self.term.deleteLater()
-        program, args = session_command(self.machine)
+        program, args = session_command(self.machine, self.script)
         term = QTermWidget(0)  # 0: do not start a shell before we configure it
         term.setColorScheme(COLOR_SCHEME)
         font = QFont("Monospace")
@@ -108,6 +114,11 @@ class TerminalSession(QWidget):
         menu.exec(self.term.mapToGlobal(pos))
 
     def _on_finished(self) -> None:
+        if self.script is not None:
+            self._show_ended(f"{self.label}: finished. You can close this tab.", can_retry=True)
+            self.reconnect_button.setText("Run again")
+            self.ended.emit()
+            return
         what = "Shell" if self.machine.kind is MachineKind.LOCAL else "SSH session"
         self._show_ended(f"{what} to {self.machine.name} ended.", can_retry=True)
         self.ended.emit()

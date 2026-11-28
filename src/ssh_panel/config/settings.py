@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from ssh_panel.config.models import ConfigError
@@ -18,6 +18,8 @@ class AppSettings:
     history_minute_days: float = 30
     history_quarter_days: float = 365
     external_terminal: str = ""  # e.g. "konsole -e"; empty: auto-detect
+    # Saved custom commands (MGMT-04): [{"name": ..., "command": ...}]. Never secrets.
+    saved_commands: list[dict] = field(default_factory=list)
 
     def validate(self) -> None:
         if not 1 <= self.poll_interval_s <= 300:
@@ -28,6 +30,13 @@ class AppSettings:
             raise ConfigError("1-minute history must be between 1 and 365 days")
         if not 1 <= self.history_quarter_days <= 3650:
             raise ConfigError("15-minute history must be between 1 and 3650 days")
+        for item in self.saved_commands:
+            if (
+                not isinstance(item, dict)
+                or not str(item.get("name", "")).strip()
+                or not str(item.get("command", "")).strip()
+            ):
+                raise ConfigError("Each saved command needs a name and a command")
 
 
 class SettingsStore:
@@ -48,6 +57,12 @@ class SettingsStore:
                 continue
             if key == "external_terminal":
                 values[key] = str(value)
+            elif key == "saved_commands" and isinstance(value, list):
+                values[key] = [
+                    {"name": str(v.get("name", "")), "command": str(v.get("command", ""))}
+                    for v in value
+                    if isinstance(v, dict)
+                ]
             elif isinstance(value, int | float) and not isinstance(value, bool):
                 values[key] = float(value)
         settings = AppSettings(**values)

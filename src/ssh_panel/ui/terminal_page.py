@@ -85,10 +85,12 @@ class TerminalPage(QWidget):
             found += self.tabs.widget(i).findChildren(TerminalSession)
         return found
 
-    def open_session(self, machine: Machine | None) -> TerminalSession | None:
+    def open_session(
+        self, machine: Machine | None, script: str | None = None, title: str = ""
+    ) -> TerminalSession | None:
         if machine is None:
             return None
-        session = TerminalSession(machine)
+        session = TerminalSession(machine, script=script, title=title)
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(session)
         index = self.tabs.addTab(splitter, session.label)

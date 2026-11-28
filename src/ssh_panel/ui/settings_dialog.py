@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 
 from PySide6.QtWidgets import (
     QDialog,
@@ -65,7 +66,9 @@ class SettingsDialog(QDialog):
         layout.addWidget(buttons)
 
     def _save(self) -> None:
-        s = AppSettings(
+        # replace() keeps settings this dialog does not show (saved commands, layout).
+        s = dataclasses.replace(
+            self.settings,
             poll_interval_s=self.interval.value(),
             history_raw_hours=self.raw.value(),
             history_minute_days=self.minute.value(),
