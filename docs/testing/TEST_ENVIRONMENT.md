@@ -51,3 +51,7 @@ Expected areas:
 - Manual GUI verification against the three real test machines.
 
 Record results using the distinctions required by the developer notes: implemented, built, passed automated tests, manually verified, not yet tested, known broken.
+
+## Management actions on the real machines
+
+Owner decision 2026-11-28: tests against `server` and `tvpc` stay read-only (list services, read logs, connection check). Ending processes, and starting/stopping/restarting services, are tested only on localhost and the in-process test server.
