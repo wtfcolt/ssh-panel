@@ -19,6 +19,10 @@ From the developer notes (processed 2026-11-28):
 - Monitoring is read-only by default. Management features (kill process, restart service) must not be exercised against `server` or `tvpc` without the owner's explicit go-ahead, since these are real machines.
 - localhost can be used both as the local machine and, if useful for testing, as an SSH target via 127.0.0.1, but in the product the local machine is never monitored over SSH (FR-MON-01).
 
+## Cloud-session SSH target (verified 2026-11-28)
+
+In a cloud container (Ubuntu 24.04) a real SSH target can be created for testing: `apt-get install openssh-server`, generate a key, add it to `~/.ssh/authorized_keys`, run `/usr/sbin/sshd -p 2222 -o ListenAddress=127.0.0.1`, add the host key with `ssh-keyscan`, and define a `Host testbox` alias in `~/.ssh/config`. RES-03 used this for all SSH experiments. PySide6 additionally needs `libegl1 libgl1 libopengl0 libxkbcommon0 libfontconfig1 libdbus-1-3` and `QT_QPA_PLATFORM=offscreen`. Proposed for FND-04: pytest, with SSH tests against this sshd or asyncssh's in-process server.
+
 ## Testing strategy
 
 Not yet defined. Test framework and structure will be chosen during Phase 1 (roadmap task FND-04). Expected areas once code exists:

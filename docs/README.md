@@ -17,7 +17,8 @@ docs/
 │   └── GLOSSARY.md            Terminology
 ├── architecture/
 │   ├── OVERVIEW.md            Implemented vs planned architecture
-│   └── TECHNICAL_DECISIONS.md Decision log (TD-NNN); ADRs go in decisions/ when needed
+│   ├── TECHNICAL_DECISIONS.md Decision log (TD-NNN)
+│   └── decisions/             ADRs (0001 core stack and architecture)
 ├── development/
 │   ├── MASTER_ROADMAP.md      Phases, tasks, statuses, dependencies
 │   ├── MILESTONES.md          Milestones and completion criteria
@@ -26,7 +27,8 @@ docs/
 │   ├── CHANGELOG.md           User-facing changes
 │   └── KNOWN_ISSUES.md        Bugs and risks
 ├── research/
-│   └── README.md              Research conventions and planned topics (RES-NN)
+│   ├── README.md              Research conventions and index
+│   └── RES-NN-*.md            One document per research task (RES-01..04 so far)
 └── testing/
     └── TEST_ENVIRONMENT.md    Test machines and testing strategy
 ```

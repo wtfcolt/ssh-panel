@@ -17,7 +17,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | Phase | Name | Milestone | Status |
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
-| PHASE-01 | Foundation: research, architecture, project setup | M-1 | Not Started |
+| PHASE-01 | Foundation: research, architecture, project setup | M-1 | In Progress (research done; architecture awaiting approval) |
 | PHASE-02 | Monitoring | M-2 | Awaiting Approval |
 | PHASE-03 | Historical data | M-3 | Awaiting Approval |
 | PHASE-04 | Terminal | M-4 | Awaiting Approval |
@@ -27,9 +27,9 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 ## Next up
 
-1. Owner answers to the NEEDS MY INPUT questions in [`../_notes_from_dev.md`](../_notes_from_dev.md), especially Q-01, Q-06, Q-10.
-2. RES-01, RES-02, RES-03, RES-04 (they decide the core stack).
-3. FND-01 architecture proposal for approval.
+1. Owner approval of the FND-01 architecture proposal ([`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md), ADR 0001), plus Q-11 (project license) and Q-01 (distros).
+2. After approval: FND-02 project setup, FND-03 configuration, FND-04 tests, FND-05 connection core.
+3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md).
 
 ---
 
@@ -47,10 +47,10 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Completion criteria |
 |---|---|---|---|---|---|
-| RES-01 | Confirm GUI framework (PySide6 preferred): Linux support, dark theming, charts/graphs options, licensing, packaging impact | P1 | Not Started | | `docs/research/RES-01-*.md` with recommendation; TD-007 updated |
-| RES-02 | Efficient agentless remote metrics: which utilities / `/proc` files, batching many reads into one command per poll, persistent connection vs per-poll, remote overhead, parsing robustness across distros | P1 | Not Started | | Research doc with proposed collection method and measured or reasoned cost per poll |
-| RES-03 | SSH approach: Python SSH library vs system `ssh` (ControlMaster), for monitoring and terminals; agent support, passphrase keys, host key verification and known_hosts, reading `~/.ssh/config` aliases like `server`/`tvpc` | P1 | Not Started | | Research doc with recommendation; answers Q-06 |
-| RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Not Started | RES-01, RES-03 | Research doc with recommended approach and a known-risk list |
+| RES-01 | Confirm GUI framework (PySide6 preferred): Linux support, dark theming, charts/graphs options, licensing, packaging impact | P1 | Completed 2026-11-28 | | [RES-01](../research/RES-01-gui-framework.md); TD-007 updated |
+| RES-02 | Efficient agentless remote metrics: which utilities / `/proc` files, batching many reads into one command per poll, persistent connection vs per-poll, remote overhead, parsing robustness across distros | P1 | Completed 2026-11-28 | | [RES-02](../research/RES-02-remote-metrics.md); cost measured on a local sshd, to re-measure on real machines in MON-02 |
+| RES-03 | SSH approach: Python SSH library vs system `ssh` (ControlMaster), for monitoring and terminals; agent support, passphrase keys, host key verification and known_hosts, reading `~/.ssh/config` aliases like `server`/`tvpc` | P1 | Completed 2026-11-28 | | [RES-03](../research/RES-03-ssh-approach.md); recommendation for Q-06 recorded in the inbox |
+| RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Completed 2026-11-28 | RES-01, RES-03 | [RES-04](../research/RES-04-embedded-terminal.md); risks RISK-05, RISK-06 |
 | RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Not Started | RES-02 | Research doc; proposed defaults for Q-03, Q-04 |
 | RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | Not Started | RES-03 | Research doc; proposal for Q-05 |
 | RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Not Started | RES-01 | Research doc; proposal for Q-09 |
@@ -61,7 +61,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Completion criteria |
 |---|---|---|---|---|---|
-| FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Not Started | RES-01..04 | `architecture/OVERVIEW.md` updated, ADRs written, owner approval recorded |
+| FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Awaiting Approval (proposal written 2026-11-28) | RES-01..04 | `architecture/OVERVIEW.md` updated and ADR 0001 written; owner approval not yet recorded |
 | FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Awaiting Approval | FND-01 | App skeleton starts an empty dark window; setup documented |
 | FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Awaiting Approval | FND-01 | Configs persist and reload; tests pass |
 | FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Awaiting Approval | FND-02 | Test suite runs; `docs/testing/` updated |
@@ -136,3 +136,4 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 ## Change history
 
 - 2026-11-28: Roadmap created from developer notes.
+- 2026-11-28: RES-01..04 completed; FND-01 proposal written and awaiting approval.

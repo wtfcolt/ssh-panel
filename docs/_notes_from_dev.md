@@ -85,9 +85,10 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 - **Why it matters:** Decides which utilities and output formats the SSH collector can rely on, and the minimum Python/Qt versions. Blocks RES-08 and affects RES-02.
 - **What's needed:** The distro and version of your desktop, the TV-PC, and the server, and whether anything beyond those three must work.
 - **Suggestion:** Support exactly those three first; read metrics from `/proc` where possible, since it is the same on every modern distro.
+- **Research update (RES-01, RES-02, 2026-11-28):** Monitored machines only need `/proc`, `sh`, and `df`, so almost any modern Linux works. The desktop needs glibc 2.34+ (for example Ubuntu 22.04+, Debian 12+, Fedora 35+) and Python 3.11+ for the current PySide6 and terminal wheels. Working assumption until you answer: your desktop meets that.
 
-### Q-02: How should remote metrics be retrieved efficiently? (research, no input needed yet)
-- Tracked as RES-02. Likely direction: one batched command per poll over a reused SSH connection, mostly reading `/proc`. Will come back for approval with findings.
+### Q-02: How should remote metrics be retrieved efficiently? (researched, approve with FND-01)
+- [RES-02](research/RES-02-remote-metrics.md): one batched `sh -s` script per poll over a persistent connection, reading `/proc` and `df`. Measured about 12 ms of remote CPU and 4 KB per poll; at a 2 s interval about 0.6 % of one core. Part of the FND-01 proposal (TD-014).
 
 ### Q-03: What database should store historical metrics locally? **NEEDS MY INPUT** (after RES-05)
 - **Why it matters:** Hard to change once history exists.
@@ -104,6 +105,7 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ### Q-06: System `ssh` executable or a dedicated SSH library for terminals (and monitoring)? **NEEDS MY INPUT** (after RES-03)
 - **Why it matters:** Using system `ssh` reuses your `~/.ssh/config` (including the `server` and `tvpc` aliases), agent, and known_hosts for free. A Python library gives more control inside the app but needs its own config and host-key handling. Also decides whether machines can be added by alias instead of hostname/user/key.
 - **Suggestion:** Wait for RES-03; leaning toward system `ssh` for terminals. Do you want ssh-panel to read your existing `~/.ssh/config`?
+- **Research update ([RES-03](research/RES-03-ssh-approach.md), 2026-11-28):** Recommend both: the asyncssh library for monitoring (persistent connection, 14 ms per poll) and system `ssh` inside the embedded terminal. Both read your `~/.ssh/config`, so machines can be added as `server` and `tvpc`. Also needed: may ssh-panel append newly accepted host keys to your `~/.ssh/known_hosts` (recommended, so the terminal and monitoring agree), or should it keep its own file?
 
 ### Q-07: Alerts: desktop notifications only at first, or other providers too? **NEEDS MY INPUT**
 - **Suggestion:** Desktop notifications only for the first release; list any others you want later (email, phone push, chat).
@@ -118,6 +120,15 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ### Q-10: Confirm documentation file names (from N-001 vs this inbox's header). **NEEDS MY INPUT**
 - **Conflict:** The setup template (N-001) asked for root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` and `docs/CURRENT_STATE.md`. This inbox's header uses `docs/_notes_from_dev.md`, `docs/_notes_processed.md`, and `CURRENT_STATUS.md`.
 - **What was done:** Kept this inbox's names, since the file already existed and the template says to adapt to existing structure (TD-011, proposed). Say if you want the template's names instead; renaming is quick.
+
+### Q-11: Project license (new, from RES-04) **NEEDS MY INPUT**
+- **Why it matters:** The only mature embedded terminal for PySide6 (QTermWidget) is GPL. Using it makes ssh-panel a GPL program if you ever distribute it. For personal use it changes nothing.
+- **Options:** GPL-3.0 for ssh-panel (recommended, keeps QTermWidget), or a permissive license with the weaker pure-Python terminal termqt (LGPL).
+- **Suggestion:** GPL-3.0.
+
+### Q-12: Approve the Phase 1 architecture (FND-01)? **NEEDS MY INPUT**
+- **What's needed:** Approval (or changes) of the proposal in [`architecture/OVERVIEW.md`](architecture/OVERVIEW.md) and [ADR 0001](architecture/decisions/0001-core-stack-and-architecture.md): PySide6, asyncssh for monitoring, system `ssh` in a QTermWidget terminal, batched `/proc` collection, one background asyncio thread, JSON config, host keys from known_hosts.
+- **Why it matters:** FND-02..05 (project setup, config, tests, connections) are Awaiting Approval until this is approved.
 
 ---
 

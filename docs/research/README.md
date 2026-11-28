@@ -6,9 +6,9 @@ Each research document should include: objective, questions, findings, sources (
 
 Do not repeat research that already has a document here; update the existing one if new information makes it outdated.
 
-## Planned research
+## Research index
 
-None of these has been started. Details and completion criteria are in [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md), Phase 1.
+Completed: RES-01 [GUI framework](RES-01-gui-framework.md), RES-02 [remote metrics](RES-02-remote-metrics.md), RES-03 [SSH approach](RES-03-ssh-approach.md), RES-04 [embedded terminal](RES-04-embedded-terminal.md) (all 2026-11-28). The rest have not been started. Details and completion criteria are in [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md), Phase 1.
 
 | ID | Topic | Related questions |
 |---|---|---|

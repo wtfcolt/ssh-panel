@@ -4,7 +4,7 @@
 
 **None.** As of 2026-11-28 the repository contains documentation only. There is no source code, dependency manifest, or build tooling.
 
-## Planned architecture (not yet approved in detail)
+## Planned architecture (from the developer notes)
 
 Everything below comes from the developer notes plus approved decisions in [`TECHNICAL_DECISIONS.md`](TECHNICAL_DECISIONS.md). Component boundaries are confirmed (NFR-05); internal designs, libraries, and data formats are **not decided** and are the subject of Phase 1 research (see [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md)).
 
@@ -54,13 +54,81 @@ The notes require these to be separate logical components:
 5. **Low overhead** (NFR-03): collection should minimize SSH round trips and remote CPU cost.
 6. **Extensible collectors** (FR-MON-03): the collector abstraction must allow an agent-based collector later without changes to the UI or storage.
 
+## Proposed architecture (FND-01, awaiting owner approval)
+
+Proposed 2026-11-28 from research RES-01..04. Nothing below is implemented. Decisions are TD-012..TD-018 in [`TECHNICAL_DECISIONS.md`](TECHNICAL_DECISIONS.md); summary in [ADR 0001](decisions/0001-core-stack-and-architecture.md).
+
+### Stack
+
+| Area | Choice | Research |
+|---|---|---|
+| Language | Python 3.11+ | RES-01, RES-04 |
+| GUI | PySide6, Fusion style with dark palette | RES-01 |
+| Remote monitoring and management commands | asyncssh, one persistent connection per machine | RES-03 |
+| Terminals | pyside6-qtermwidget running the local shell or system `ssh <alias>` | RES-04 |
+| Metrics | Batched `/proc` + `df` read; same parsers for local and remote | RES-02 |
+| Configuration | JSON files in `$XDG_CONFIG_HOME/ssh-panel/` (stdlib only) | TD-018 |
+| History | Not decided (RES-05); data directory `$XDG_DATA_HOME/ssh-panel/` reserved | RES-05 |
+| Tests | pytest; GUI tests with `QT_QPA_PLATFORM=offscreen`; SSH tests against a local sshd or asyncssh's test server | FND-04 |
+
+### Threading model (per-machine isolation, FR-MON-04)
+
+```text
+ GUI thread (Qt event loop)                 Worker thread (one asyncio event loop)
+ ─────────────────────────                  ──────────────────────────────────────
+ Windows, dashboard, settings  ◄── Qt signals (queued, thread-safe) ── MonitorService
+ Terminals (QTermWidget, own PTY;                                         │
+   not on the worker thread)                      ┌────────────┬─────────┴───┬────────────┐
+                                                  ▼            ▼             ▼
+ Commands from UI ── call_soon_threadsafe ──►  MachineTask  MachineTask   MachineTask
+                                               (local)      (server)      (tvpc)
+                                               LocalCollector SSHCollector SSHCollector
+```
+
+- Each machine is one asyncio task with its own collector, poll timer, timeouts, and reconnect backoff. A slow or failing machine only delays its own task; an exception in one task is caught and reported as that machine's status.
+- The GUI thread never does I/O. It receives immutable `Snapshot` objects through a Qt signal and renders them.
+- The local collector reads `/proc` in-process (0.05 ms) on the worker loop; it never uses SSH (FR-MON-01).
+- Terminals run in their own PTY processes managed by QTermWidget, independent of the monitoring connection, so a terminal and monitoring can fail separately.
+
+### Components and Python packages
+
+```text
+src/ssh_panel/
+  app.py            entry point: QApplication, theme, main window, starts MonitorService
+  config/           machine definitions and app settings; load/save JSON; never secrets
+  connections/      SSHConnectionManager: asyncssh connect, host-key flow, passphrase prompt hook, backoff
+  monitoring/
+    collectors.py   Collector protocol: connect(), collect() -> Snapshot, close()
+    local.py        LocalCollector (reads /proc directly)
+    ssh.py          SSHCollector (batched script over the machine's connection)
+    parsers.py      pure functions: text -> metric values (shared by both collectors)
+    service.py      MonitorService: worker thread, asyncio loop, one task per machine
+    models.py       Snapshot, MachineStatus, StaticInfo dataclasses
+  history/          (Phase 3, RES-05)
+  terminal/         TerminalSession wrapper over QTermWidget; external terminal launcher
+  management/       (Phase 5) explicit, confirmed actions only; separate from monitoring
+  alerts/           (Phase 6)
+  ui/               main window, overview dashboard, machine tabs, settings, SSH guide
+tests/
+```
+
+A future agent collector (FR-MON-03) implements the same `Collector` protocol and returns the same `Snapshot`, so UI, history, and alerts do not change.
+
+### Connection states
+
+`Disconnected → Connecting → Connected → (poll ok …) → Error → Waiting(backoff) → Connecting …`. Backoff proposal: 2 s, doubling to a 60 s cap, reset after a successful poll. Host-key problems and authentication failures stop retrying and wait for the user, since retrying cannot fix them.
+
+### Security rules in code
+
+- Config files hold no passwords or passphrases (FR-SSH-01). Passphrases, if needed, are asked at connect time and kept only in memory for that connection.
+- Host keys are verified against known_hosts; empty or `None` known_hosts is never passed (RES-03 pitfall). Unknown keys need explicit acceptance after the fingerprint is shown; changed keys are refused.
+- The monitoring script only reads (`cat`, `df`, `ls`). Management uses a separate code path with confirmation (TD-010). No `sudo` is ever added automatically.
+
 ### Open architectural questions
 
 Tracked as research tasks in the roadmap and as decisions in the inbox:
 
-- Remote metric collection method and efficiency (RES-02).
-- SSH library vs system `ssh` executable, for monitoring and for terminals (RES-03, Q-06).
-- Embedded terminal widget approach in the chosen GUI framework (RES-04).
+- Remote metric collection, SSH approach, and terminal widget: researched (RES-02..04), proposed above, awaiting approval.
 - Local historical storage engine, default polling interval and retention (RES-05, Q-03, Q-04).
 - Service management scope, e.g. systemd only (RES-06, Q-05).
 - Packaging, distribution, and updates (RES-07, Q-09).
