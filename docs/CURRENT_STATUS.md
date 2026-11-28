@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Monitoring, history and terminals work (M-2..M-4); management and alerts implemented, verification pending |
-| **Phase** | PHASE-05 management and PHASE-06 alerts implemented (approved 2026-11-28); verification pending |
-| **Latest milestone** | M-3 Historical data and M-4 Integrated terminal (2026-11-28) |
+| **Status** | Monitoring, history, terminals, management and alerts work (M-2..M-6) |
+| **Phase** | PHASE-01..06 completed; PHASE-07 packaging next when the owner wants it |
+| **Latest milestone** | M-5 System management and M-6 Alerts and polish (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
 ## Completed
@@ -32,8 +32,8 @@
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | Embedded terminals (local shell, `ssh` per machine), Terminals tab with tabs and split, copy/paste, reconnect, external terminal (TERM-01..04) | Implemented; tests pass in the cloud (local session and SSH to a local sshd); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
 | History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
-| End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; tests pass in the cloud and on the developer desktop; read-only services/logs/connection check passed on `server` and `tvpc`. Owner check pending. |
-| Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud and on the developer desktop. Owner check (tray, notifications on Cinnamon) pending. |
+| End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; tests pass in the cloud and on the developer desktop; read-only services/logs/connection check passed on `server` and `tvpc`. Owner checked the app ("looks good"). |
+| Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud and on the developer desktop. Owner checked the app ("looks good"). |
 
 ## Outstanding
 
@@ -42,8 +42,7 @@
 
 ## Upcoming priorities
 
-1. Verify PHASE-05 and PHASE-06 on the developer desktop and against `server`/`tvpc` (read-only), then the owner checks the new tabs, alerts and tray.
-2. Then PHASE-07 packaging (Q-09) when the owner wants it.
+1. PHASE-07 packaging and distribution (RES-07, Q-09) when the owner wants it.
 
 ## Major outstanding issues
 

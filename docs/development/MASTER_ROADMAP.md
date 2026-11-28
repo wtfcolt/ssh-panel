@@ -21,13 +21,13 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-02 | Monitoring | M-2 | Completed 2026-11-28 |
 | PHASE-03 | Historical data | M-3 | Completed 2026-11-28 |
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
-| PHASE-05 | System management | M-5 | In Progress (implemented, verification pending) |
-| PHASE-06 | Alerts and polish | M-6 | In Progress (implemented, verification pending) |
+| PHASE-05 | System management | M-5 | Completed 2026-11-28 |
+| PHASE-06 | Alerts and polish | M-6 | Completed 2026-11-28 |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. Verify PHASE-05 and PHASE-06 on the developer desktop and against `server`/`tvpc` (read-only unless the owner approves an action test), then the owner checks the app.
+1. PHASE-07 packaging and distribution when the owner wants it (RES-07, Q-09).
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -102,22 +102,22 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | In Progress | MON-08 | FR-PROC-03, FR-MGMT-07; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | In Progress | RES-06, Q-05 | FR-MGMT-01/02/07; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| MGMT-03 | Inspect recent system logs | P2 | In Progress | RES-06 | FR-MGMT-03; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | In Progress | FND-05 | FR-MGMT-05/06; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | Completed 2026-11-28 | MON-08 | FR-PROC-03, FR-MGMT-07; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | Completed 2026-11-28 | RES-06, Q-05 | FR-MGMT-01/02/07; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| MGMT-03 | Inspect recent system logs | P2 | Completed 2026-11-28 | RES-06 | FR-MGMT-03; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | Completed 2026-11-28 | FND-05 | FR-MGMT-05/06; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
 
 ## PHASE-06: Alerts and polish (proposed feature set)
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | In Progress | HIST-01 | FR-ALRT-01/02; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | In Progress | MON-05 | FR-ALRT-03/04; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| ALRT-03 | Dashboard customization | P3 | In Progress | MON-03 | FR-DASH-05; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| ALRT-04 | Error handling and connection diagnostics | P2 | In Progress | MON-05 | NFR-06; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| ALRT-05 | Comprehensive testing pass against all three machines | P1 | In Progress | All above | Testing docs updated |
-| ALRT-06 | Config and layout backup/export | P3 | In Progress | Q-08 | FR-MACH-05; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
-| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | In Progress | MON-03 | UX-04; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | Completed 2026-11-28 | HIST-01 | FR-ALRT-01/02; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | Completed 2026-11-28 | MON-05 | FR-ALRT-03/04; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| ALRT-03 | Dashboard customization | P3 | Completed 2026-11-28 | MON-03 | FR-DASH-05; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| ALRT-04 | Error handling and connection diagnostics | P2 | Completed 2026-11-28 | MON-05 | NFR-06; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| ALRT-05 | Comprehensive testing pass against all three machines | P1 | Completed 2026-11-28 | All above | Testing docs updated |
+| ALRT-06 | Config and layout backup/export | P3 | Completed 2026-11-28 | Q-08 | FR-MACH-05; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
+| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | Completed 2026-11-28 | MON-03 | UX-04; tests pass (cloud, desktop, read-only server/tvpc); owner checked the app |
 
 ## PHASE-07: Packaging and distribution
 
