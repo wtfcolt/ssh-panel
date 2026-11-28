@@ -68,10 +68,6 @@ Overview dashboard and per-machine views (CPU, memory, storage, network, uptime,
 - **Roadmap:** [`docs/development/MASTER_ROADMAP.md`](docs/development/MASTER_ROADMAP.md)
 - **Requirements:** [`docs/project/REQUIREMENTS.md`](docs/project/REQUIREMENTS.md)
 
-## Leaving notes for development
+## Support
 
-Add ideas, requests, corrections, and questions under the **Notes** heading in [`docs/_notes_from_dev.md`](docs/_notes_from_dev.md). Each session reviews the inbox, folds notes into the right documents, and moves them to [`docs/_notes_processed.md`](docs/_notes_processed.md). Items that need your decision stay in the inbox marked **NEEDS MY INPUT**. Adding a note does not by itself authorize implementation.
-
-## How Claude works here
-
-See [`CLAUDE.md`](CLAUDE.md): read the status and inbox first, research before deciding, keep docs in sync with reality, and never treat a roadmap entry as permission to build it.
+If ssh-panel is useful to you, you can support its development on [Ko-fi](https://ko-fi.com/wtfcolt).
