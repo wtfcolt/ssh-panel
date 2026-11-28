@@ -8,7 +8,7 @@ Do not repeat research that already has a document here; update the existing one
 
 ## Research index
 
-Completed: RES-01 [GUI framework](RES-01-gui-framework.md), RES-02 [remote metrics](RES-02-remote-metrics.md), RES-03 [SSH approach](RES-03-ssh-approach.md), RES-04 [embedded terminal](RES-04-embedded-terminal.md) (all 2026-11-28). The rest have not been started. Details and completion criteria are in [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md), Phase 1.
+Completed: RES-01 [GUI framework](RES-01-gui-framework.md), RES-02 [remote metrics](RES-02-remote-metrics.md), RES-03 [SSH approach](RES-03-ssh-approach.md), RES-04 [embedded terminal](RES-04-embedded-terminal.md), RES-05 [history storage](RES-05-history-storage.md) (all 2026-11-28). The rest have not been started. Details and completion criteria are in [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md), Phase 1.
 
 | ID | Topic | Related questions |
 |---|---|---|

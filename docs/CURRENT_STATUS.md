@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Live monitoring of all three machines works (M-2) |
-| **Phase** | PHASE-02 completed; PHASE-03 history or PHASE-04 terminal next |
+| **Status** | Monitoring works (M-2); history and terminals implemented, awaiting verification |
+| **Phase** | PHASE-03 history and PHASE-04 terminal implemented; verification pending |
 | **Latest milestone** | M-2 Live monitoring of all three machines (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
@@ -30,17 +30,19 @@
 | Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. Verified against `server` and `tvpc`; owner checked the live window ("everything looked good"). |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
-| History, terminal, management, alerts | Not implemented |
+| Embedded terminals (local shell, `ssh` per machine), Terminals tab with tabs and split, copy/paste, reconnect, external terminal (TERM-01..04) | Implemented; tests pass in the cloud (local session and SSH to a local sshd); headless screenshot checked. Desktop run and owner check pending. |
+| History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop run and owner check pending. |
+| Management, alerts | Not implemented (need approval) |
 
 ## Outstanding
 
 - **Owner input:** Q-11 (license), Q-01 (confirm the three machines are enough), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
-- **Research not started:** RES-05..RES-09.
+- **Research not started:** RES-06..RES-09.
 
 ## Upcoming priorities
 
-1. PHASE-03 history: RES-05 storage research, then Q-03 (SQLite) and Q-04 (interval, retention, background collection) for the owner.
-2. PHASE-04 terminal (research done in RES-04).
+1. Verify PHASE-03 and PHASE-04 on the developer desktop (tests against `server` and `tvpc`) and have the owner check the Terminals and History tabs.
+2. Then owner's choice: PHASE-05 management or PHASE-06 alerts (both need feature approval).
 
 ## Major outstanding issues
 
@@ -48,6 +50,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-11-28: Phase 3 history (HIST-01..04, RES-05, TD-019) and Phase 4 terminal (TERM-01..04) implemented.
 - 2026-11-28: Phase 2 live monitoring implemented (MON-01..09).
 - 2026-11-28: Architecture approved; Phase 1 foundation code (FND-02..05).
 - 2026-11-28: Phase 1 research RES-01..04 and FND-01 architecture proposal.
@@ -58,4 +61,5 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 - Run: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`, then `.venv/bin/ssh-panel`, `.venv/bin/pytest`, `.venv/bin/ruff check src tests`.
 - Test machines: localhost (local), `ssh server`, `ssh tvpc` (aliases on the developer's desktop only). See [`testing/TEST_ENVIRONMENT.md`](testing/TEST_ENVIRONMENT.md); cloud sessions can use a local sshd.
 - Approved stack: PySide6, asyncssh (with `bcrypt` extra) for monitoring, system `ssh` in QTermWidget for terminals, batched `/proc` collection, one asyncio worker thread, JSON config, host keys from known_hosts (ADR 0001).
+- History defaults: 2 s poll, 24 h raw, 30 d 1-minute, 365 d 15-minute (TD-019). History is in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
 - Management (Phase 5) and alerts (Phase 6) features still need their own approval.

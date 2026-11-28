@@ -91,14 +91,6 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ### Q-02: How should remote metrics be retrieved efficiently? (researched, approve with FND-01)
 - [RES-02](research/RES-02-remote-metrics.md): one batched `sh -s` script per poll over a persistent connection, reading `/proc` and `df`. Measured about 12 ms of remote CPU and 4 KB per poll; at a 2 s interval about 0.6 % of one core. Part of the FND-01 proposal (TD-014).
 
-### Q-03: What database should store historical metrics locally? **NEEDS MY INPUT** (after RES-05)
-- **Why it matters:** Hard to change once history exists.
-- **Suggestion:** SQLite (in the Python standard library, single file, no server). Will confirm in RES-05 unless you already have a preference.
-
-### Q-04: Default polling interval and retention period? **NEEDS MY INPUT**
-- **Why it matters:** Sets remote load (NFR-03), disk use, and graph detail.
-- **Suggestion (to verify in RES-05):** poll every 2 to 5 seconds while the app is open; keep full detail for about a day and downsampled history for about 30 days. Do you want history collected only while the app runs, or also in the background?
-
 ### Q-05: Should service management use systemd exclusively at first? **NEEDS MY INPUT**
 - **Why it matters:** Supporting other init systems multiplies work. Also, start/stop/restart usually needs root, and the app never elevates automatically, so how should privileged actions work (for example, an explicit `sudo` prompt you approve each time, or only what your SSH user may do)?
 - **Suggestion:** systemd only at first, if all three machines use it (see Q-01).

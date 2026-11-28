@@ -2,6 +2,14 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Phase 3 history and Phase 4 terminal
+
+- **Trigger:** owner: "go ahead with phase 3 and phase 4"; Q-03/Q-04 answered "2s poll, 1 day full, 1 year".
+- **Terminal (TERM-01..04):** QTermWidget sessions run the user's shell locally or `ssh [-p] [-l] [-i] -- host` (system ssh, TD-013); Terminals tab with tabs, split, Ctrl+Shift+C/V, 10,000-line scrollback, a Reconnect page when the session ends; external terminal via a setting or the first found of x-terminal-emulator, gnome-terminal and others. PySide6 pinned to 6.11.2 (RISK-05).
+- **History (HIST-01..04):** RES-05 measured SQLite (see TD-019). `HistoryStore` writes on its own thread; rollups and retention every 60 s; queries pick the finest tier that covers the window and thin to about 600 points. History tab charts CPU, memory, network and disk for 1 h to 1 y, refreshing every 10 s while visible; offline machines show last-known values marked "not live". Settings dialog for poll interval, retention and external terminal; the poll interval applies without restart.
+- **Fixes found while testing:** an unwritable data directory raised OSError past the store (now history is disabled with a message); disk usage points, 15 min apart, were treated as gaps and not drawn; the last time label on charts was clipped.
+- **Testing:** 75 passed, 2 skipped (cloud), including an end-to-end test from live local polling to the History tab and an SSH terminal session to a local sshd. Headless screenshots checked. Not yet run on the developer desktop.
+
 ## 2026-11-28: Phase 2 live monitoring (MON-01..09)
 
 - **Trigger:** owner: "lets move on to phase 2 then".

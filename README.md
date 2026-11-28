@@ -2,7 +2,7 @@
 
 A Python desktop application for monitoring and managing multiple Linux machines from one central interface: the local machine directly, and remote machines over SSH with nothing installed on them.
 
-**Status:** early development. Live monitoring (Phase 2) works: an overview of all machines plus a detailed tab per machine. History, terminals, and management come in later phases. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
+**Status:** early development. Live monitoring works: an overview of all machines plus a detailed tab per machine. History graphs and embedded terminals are implemented and being verified. Management and alerts come in later phases. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
 
 ## Running from source
 
@@ -25,6 +25,8 @@ Add machines with **Machines → Manage machines** (Ctrl+M). A remote machine ca
   {"name": "TV-PC", "host": "tvpc"}
 ]}
 ```
+
+Each machine tab has **History** graphs (last hour to last year) and **Open terminal** / **External terminal** buttons; all terminals live in the **Terminals** tab (Ctrl+T), where Ctrl+Shift+C/V copy and paste. **Machines → Settings** (Ctrl+,) sets the poll interval (default 2 s), how long history is kept (every sample 24 h, then 1-minute averages 30 days and 15-minute averages a year), and the external terminal command. History is stored in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
 
 ## Planned capabilities
 

@@ -19,15 +19,15 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
 | PHASE-01 | Foundation: research, architecture, project setup | M-1 | Completed 2026-11-28 |
 | PHASE-02 | Monitoring | M-2 | Completed 2026-11-28 |
-| PHASE-03 | Historical data | M-3 | Not Started |
-| PHASE-04 | Terminal | M-4 | Not Started |
+| PHASE-03 | Historical data | M-3 | In Progress (implemented, verification pending) |
+| PHASE-04 | Terminal | M-4 | In Progress (implemented, verification pending) |
 | PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
 | PHASE-06 | Alerts and polish | M-6 | Awaiting Approval (feature set proposed) |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. PHASE-03 historical data (RES-05 first; Q-03, Q-04) or PHASE-04 terminal (RES-04 done).
+1. Verify PHASE-03 history and PHASE-04 terminal on the developer desktop and with the owner, then mark M-3 and M-4.
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -50,7 +50,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | RES-02 | Efficient agentless remote metrics: which utilities / `/proc` files, batching many reads into one command per poll, persistent connection vs per-poll, remote overhead, parsing robustness across distros | P1 | Completed 2026-11-28 | | [RES-02](../research/RES-02-remote-metrics.md); cost measured on a local sshd, to re-measure on real machines in MON-02 |
 | RES-03 | SSH approach: Python SSH library vs system `ssh` (ControlMaster), for monitoring and terminals; agent support, passphrase keys, host key verification and known_hosts, reading `~/.ssh/config` aliases like `server`/`tvpc` | P1 | Completed 2026-11-28 | | [RES-03](../research/RES-03-ssh-approach.md); recommendation for Q-06 recorded in the inbox |
 | RES-04 | Embedded terminal: terminal-emulator widget options in the chosen GUI framework, PTY handling for local shell, tabs/splits, copy/paste, history; launching an external terminal | P1 | Completed 2026-11-28 | RES-01, RES-03 | [RES-04](../research/RES-04-embedded-terminal.md); risks RISK-05, RISK-06 |
-| RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Not Started | RES-02 | Research doc; proposed defaults for Q-03, Q-04 |
+| RES-05 | Local historical storage: engine options (e.g. SQLite and alternatives), schema per machine, downsampling, default polling interval and retention | P2 | Completed 2026-11-28 | RES-02 | [RES-05](../research/RES-05-history-storage.md); owner chose 2 s poll, 24 h raw, 1 year history (Q-03, Q-04) |
 | RES-06 | Service and log management: systemd/`systemctl` and journald scope, permissions without automatic elevation, non-systemd machines | P2 | Not Started | RES-03 | Research doc; proposal for Q-05 |
 | RES-07 | Packaging, distribution, and update options for a Python/PySide6 Linux desktop app | P3 | Not Started | RES-01 | Research doc; proposal for Q-09 |
 | RES-08 | Supported Linux distributions and versions (desktop and monitored machines), starting from the three real machines | P1 | Awaiting Clarification | Q-01 | Supported-platform list in REQUIREMENTS (TR-05) |
@@ -84,19 +84,19 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | Not Started | RES-05, MON-01 | FR-HIST-01/03/04 |
-| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | Not Started | HIST-01 | FR-HIST-02, FR-DASH-04 |
-| HIST-03 | Configurable polling interval and retention | P2 | Not Started | HIST-01, Q-04 | FR-MON-09, FR-HIST-06 |
-| HIST-04 | Last-known metrics for unavailable machines | P2 | Not Started | HIST-01 | FR-HIST-05 |
+| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | In Progress | RES-05, MON-01 | FR-HIST-01/03/04; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | In Progress | HIST-01 | FR-HIST-02, FR-DASH-04; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| HIST-03 | Configurable polling interval and retention | P2 | In Progress | HIST-01, Q-04 | FR-MON-09, FR-HIST-06; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| HIST-04 | Last-known metrics for unavailable machines | P2 | In Progress | HIST-01 | FR-HIST-05; implemented, automated tests pass in the cloud; desktop run and owner check pending |
 
 ## PHASE-04: Terminal
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | Not Started | RES-04, FND-05 | FR-TERM-01/02/09/11 |
-| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | Not Started | TERM-01 | FR-TERM-03/04/05 |
-| TERM-03 | Command history, copy/paste, reconnection | P2 | Not Started | TERM-01 | FR-TERM-06/07/08 |
-| TERM-04 | Open machine in an external terminal application | P2 | Not Started | RES-04 | FR-TERM-10 |
+| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | In Progress | RES-04, FND-05 | FR-TERM-01/02/09/11; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | In Progress | TERM-01 | FR-TERM-03/04/05; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| TERM-03 | Command history, copy/paste, reconnection | P2 | In Progress | TERM-01 | FR-TERM-06/07/08; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| TERM-04 | Open machine in an external terminal application | P2 | In Progress | RES-04 | FR-TERM-10; implemented, automated tests pass in the cloud; desktop run and owner check pending |
 
 ## PHASE-05: System management (proposed feature set, "investigate")
 

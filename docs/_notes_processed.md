@@ -69,6 +69,15 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 
 # Appendix: original note text (verbatim)
 
+## Q-03 and Q-04: History database; polling interval and retention
+
+- **Processed:** 2026-11-28
+- **Original:** Q-03 "What database should store historical metrics locally?" (suggestion SQLite). Q-04 "Default polling interval and retention period?" (suggestion 2 to 5 s, full detail about a day, downsampled about 30 days; only while the app runs or also in the background?).
+- **Answer:** After RES-05 the owner chose "2s poll, 1 day full, 1 year" on a decision card that proposed SQLite.
+- **Docs updated:** TD-019, RES-05, `config/settings.py` defaults, roadmap HIST-01..04.
+- **Disposition:** Approved and implemented: SQLite; 2 s poll; every sample 24 h, 1-minute averages 30 days, 15-minute averages 365 days. Background collection was not asked for, so history is recorded only while the app runs; a background collector would need its own approval.
+---
+
 ## Appendix A: N-001: General software development repository, initial setup
 
 <details>

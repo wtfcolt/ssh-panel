@@ -12,7 +12,7 @@ Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST
 | `ssh_panel.ui` | Dark theme; main window with Overview dashboard cards and one tab per machine (system info, resources, Storage, Network, Processes); Manage machines dialog; host-key review and passphrase prompts; SSH setup guide |
 | `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
 
-Not yet implemented: history, terminal, management, alerts. The local disk list comes from `/proc/self/mounts` + `statvfs` in a worker thread (a hung network mount cannot block the event loop).
+Implemented since: terminal (Phase 4) and history (Phase 3, TD-019). Not yet implemented: management, alerts. The local disk list comes from `/proc/self/mounts` + `statvfs` in a worker thread (a hung network mount cannot block the event loop).
 
 ## Planned architecture (from the developer notes)
 
@@ -79,7 +79,7 @@ Proposed 2026-11-28 from research RES-01..04 and **approved by the owner on 2026
 | Metrics | Batched `/proc` + `df` read; same parsers for local and remote | RES-02 |
 | Configuration | JSON files in `$XDG_CONFIG_HOME/ssh-panel/` (stdlib only) | TD-018 |
 | SSH key passphrases | asyncssh `bcrypt` extra (needed for encrypted OpenSSH keys; found in FND-05) | FR-SSH-04 |
-| History | Not decided (RES-05); data directory `$XDG_DATA_HOME/ssh-panel/` reserved | RES-05 |
+| History | SQLite at `$XDG_DATA_HOME/ssh-panel/history.sqlite3`, own writer thread, raw/1-min/15-min tiers | TD-019, RES-05 |
 | Tests | pytest; GUI tests with `QT_QPA_PLATFORM=offscreen`; SSH tests against a local sshd or asyncssh's test server | FND-04 |
 
 ### Threading model (per-machine isolation, FR-MON-04)
@@ -115,7 +115,7 @@ src/ssh_panel/
     parsers.py      pure functions: text -> metric values (shared by both collectors)
     service.py      MonitorService: worker thread, asyncio loop, one task per machine
     models.py       Snapshot, MachineStatus, StaticInfo dataclasses
-  history/          (Phase 3, RES-05)
+  history/          HistoryStore: SQLite writer thread, rollups, retention, queries via Qt signals
   terminal/         TerminalSession wrapper over QTermWidget; external terminal launcher
   management/       (Phase 5) explicit, confirmed actions only; separate from monitoring
   alerts/           (Phase 6)
