@@ -84,19 +84,19 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | In Progress | RES-05, MON-01 | FR-HIST-01/03/04; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | In Progress | HIST-01 | FR-HIST-02, FR-DASH-04; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| HIST-03 | Configurable polling interval and retention | P2 | In Progress | HIST-01, Q-04 | FR-MON-09, FR-HIST-06; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| HIST-04 | Last-known metrics for unavailable machines | P2 | In Progress | HIST-01 | FR-HIST-05; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | In Progress | RES-05, MON-01 | FR-HIST-01/03/04; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | In Progress | HIST-01 | FR-HIST-02, FR-DASH-04; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| HIST-03 | Configurable polling interval and retention | P2 | In Progress | HIST-01, Q-04 | FR-MON-09, FR-HIST-06; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| HIST-04 | Last-known metrics for unavailable machines | P2 | In Progress | HIST-01 | FR-HIST-05; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
 
 ## PHASE-04: Terminal
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | In Progress | RES-04, FND-05 | FR-TERM-01/02/09/11; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | In Progress | TERM-01 | FR-TERM-03/04/05; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| TERM-03 | Command history, copy/paste, reconnection | P2 | In Progress | TERM-01 | FR-TERM-06/07/08; implemented, automated tests pass in the cloud; desktop run and owner check pending |
-| TERM-04 | Open machine in an external terminal application | P2 | In Progress | RES-04 | FR-TERM-10; implemented, automated tests pass in the cloud; desktop run and owner check pending |
+| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | In Progress | RES-04, FND-05 | FR-TERM-01/02/09/11; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | In Progress | TERM-01 | FR-TERM-03/04/05; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| TERM-03 | Command history, copy/paste, reconnection | P2 | In Progress | TERM-01 | FR-TERM-06/07/08; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| TERM-04 | Open machine in an external terminal application | P2 | In Progress | RES-04 | FR-TERM-10; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
 
 ## PHASE-05: System management (proposed feature set, "investigate")
 
