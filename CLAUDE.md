@@ -55,6 +55,7 @@ Test infrastructure is not set up yet (FND-04). Test machines: localhost, `ssh s
 
 - Review `git status` and the diff before committing; include only related changes; never commit secrets, `.env` files, or generated files.
 - Commit at meaningful checkpoints with messages that describe the change.
+- **Work directly on `main`** and merge/push there (owner preference, 2026-11-28). Use a separate branch only for a huge undertaking and only when the owner asks for one.
 - Push only when the owner asks. Never force-push or rewrite shared history without explicit permission.
 
 ## Session end and handoff
