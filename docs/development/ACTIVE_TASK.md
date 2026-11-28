@@ -1,11 +1,14 @@
 # Active Task
 
-**No task in progress.** PHASE-01 / M-1 completed 2026-11-28 (see DEVELOPMENT_LOG).
+## PHASE-02 Monitoring (started 2026-11-28)
 
-- **Developer desktop state:** `~/Documents/ssh-panel` on main with `.venv`; the owner's local tray-icon note is kept in `git stash` (`stash@{0}`), already recorded on main as N-004. `libxcb-cursor0` and `python3.12-venv` installed.
-- **Unverified:** the window opened on X11 but a quick grab looked plain dark grey; that the machine list and text render on the real display was not confirmed by eye.
-- **Harmless warning seen:** `qt.qpa.services: Failed to register with host portal ... Could not register app ID` (likely because no `.desktop` file is installed for `setDesktopFileName("ssh-panel")`; revisit in PKG-01).
+- **Done:** MON-01..09 implemented. Files: `src/ssh_panel/monitoring/` (parsers, script, collectors, service, models), `src/ssh_panel/ui/` (dashboard, machine_view, dialogs, widgets, format, state, main_window), `app.py`. Tests: `tests/test_parsers.py`, `tests/test_monitoring.py`, `tests/test_app.py`; the optional `sshd` test now also runs the full SSH collector.
+- **Tests:** 57 passed, 1 skipped in the cloud; real-sshd test passed against a local OpenSSH sshd.
+- **Not verified:** `server` and `tvpc`; the owner's display.
+- **Developer desktop:** owner's tray-icon note kept in `git stash` (`stash@{0}`), recorded on main as N-004. Do not use `gnome-screenshot` there (crashes Cinnamon).
 
 ## Exact next action
 
-PHASE-02: worker thread + `MonitorService` (TD-015), MON-01 local collector with shared `/proc` parsers (RES-02), MON-02 SSH collector, MON-03 dashboard.
+1. On the developer desktop: `git pull`, `.venv/bin/pip install -e '.[dev]'`, `.venv/bin/pytest -q`, `SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd -s` and `tvpc`.
+2. Owner adds `server` and `tvpc` in Machines → Manage machines (Host field = alias) and checks the M-2 criteria: all FR-DASH-03 metrics, one machine unplugged keeps the others updating, automatic reconnect.
+3. Then mark MON-01..09 and M-2 Completed.

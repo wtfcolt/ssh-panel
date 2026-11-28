@@ -18,7 +18,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
 | PHASE-01 | Foundation: research, architecture, project setup | M-1 | Completed 2026-11-28 |
-| PHASE-02 | Monitoring | M-2 | Not Started (architecture approved) |
+| PHASE-02 | Monitoring | M-2 | In Progress (implemented; real-machine check pending) |
 | PHASE-03 | Historical data | M-3 | Not Started |
 | PHASE-04 | Terminal | M-4 | Not Started |
 | PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
@@ -27,7 +27,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 ## Next up
 
-1. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
+1. Verify PHASE-02 on the developer desktop: `SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd -s` (and `tvpc`), then the owner runs `ssh-panel` with `server` and `tvpc` added and checks the M-2 criteria by eye.
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -70,15 +70,15 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MON-01 | Local collector (direct system interfaces) | P1 | Not Started | FND-01 | FR-MON-01, FR-DASH-03 |
-| MON-02 | SSH collector (agentless, standard utilities) | P1 | Not Started | FND-05, RES-02 | FR-MON-02, FR-DASH-03 |
-| MON-03 | Overview dashboard: all machines at once | P1 | Not Started | MON-01 | FR-DASH-01, UX-01/02 |
-| MON-04 | Tabbed per-machine views and detailed machine views | P1 | Not Started | MON-03 | FR-DASH-02, FR-DASH-04 |
-| MON-05 | Connection status display and automatic reconnection; failure isolation | P1 | Not Started | MON-02 | FR-MON-04/05, NFR-01 |
-| MON-06 | Machine settings UI: add/edit/remove machines | P1 | Not Started | FND-03 | FR-MACH-03/04 |
-| MON-07 | In-app SSH setup and troubleshooting guide | P2 | Not Started | FND-05 | FR-SSH-07 |
-| MON-08 | Process list: PID, name, owner, CPU/memory, sorting (read-only) | P1 | Not Started | MON-01, MON-02 | FR-PROC-01/02 |
-| MON-09 | Storage devices and network activity views | P1 | Not Started | MON-01, MON-02 | FR-MON-07/08 |
+| MON-01 | Local collector (direct system interfaces) | P1 | In Progress: Implemented 2026-11-28: `monitoring/collectors.py` LocalCollector; tests pass; to verify on `server`/`tvpc` | FND-01 | FR-MON-01, FR-DASH-03 |
+| MON-02 | SSH collector (agentless, standard utilities) | P1 | In Progress: Implemented 2026-11-28: SSHCollector + read-only `script.py`; tests pass (in-process server, local sshd); to verify on `server`/`tvpc` | FND-05, RES-02 | FR-MON-02, FR-DASH-03 |
+| MON-03 | Overview dashboard: all machines at once | P1 | In Progress: Implemented 2026-11-28: `ui/dashboard.py` cards; headless test + screenshot; to verify on `server`/`tvpc` | MON-01 | FR-DASH-01, UX-01/02 |
+| MON-04 | Tabbed per-machine views and detailed machine views | P1 | In Progress: Implemented 2026-11-28: `ui/machine_view.py` tab per machine; to verify on `server`/`tvpc` | MON-03 | FR-DASH-02, FR-DASH-04 |
+| MON-05 | Connection status display and automatic reconnection; failure isolation | P1 | In Progress: Implemented 2026-11-28: status badges, backoff reconnect, needs-action button; tests pass; to verify on `server`/`tvpc` | MON-02 | FR-MON-04/05, NFR-01 |
+| MON-06 | Machine settings UI: add/edit/remove machines | P1 | In Progress: Implemented 2026-11-28: Machines → Manage machines dialog; saves JSON; to verify on `server`/`tvpc` | FND-03 | FR-MACH-03/04 |
+| MON-07 | In-app SSH setup and troubleshooting guide | P2 | In Progress: Implemented 2026-11-28: Help → SSH setup guide; to verify on `server`/`tvpc` | FND-05 | FR-SSH-07 |
+| MON-08 | Process list: PID, name, owner, CPU/memory, sorting (read-only) | P1 | In Progress: Implemented 2026-11-28: Processes tab, sortable and filterable, on-demand `ps` every 3 s while visible; to verify on `server`/`tvpc` | MON-01, MON-02 | FR-PROC-01/02 |
+| MON-09 | Storage devices and network activity views | P1 | In Progress: Implemented 2026-11-28: Storage and Network tabs; to verify on `server`/`tvpc` | MON-01, MON-02 | FR-MON-07/08 |
 
 ## PHASE-03: Historical data
 
@@ -137,5 +137,6 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 - 2026-11-28: Roadmap created from developer notes.
 - 2026-11-28: RES-01..04 completed; FND-01 proposal written and approved by the owner.
+- 2026-11-28: PHASE-02 MON-01..09 implemented; awaiting verification on the real machines.
 - 2026-11-28: ALRT-07 system tray added from note N-004 (idea, awaiting approval).
 - 2026-11-28: FND-02..05 completed; FND-05 verified against `server` and `tvpc`.

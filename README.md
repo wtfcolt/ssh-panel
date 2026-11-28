@@ -2,7 +2,7 @@
 
 A Python desktop application for monitoring and managing multiple Linux machines from one central interface: the local machine directly, and remote machines over SSH with nothing installed on them.
 
-**Status:** early development (Phase 1 foundation). The app starts a dark window listing configured machines and has a tested SSH connection core; live monitoring arrives in Phase 2. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
+**Status:** early development. Live monitoring (Phase 2) works: an overview of all machines plus a detailed tab per machine. History, terminals, and management come in later phases. See [`docs/CURRENT_STATUS.md`](docs/CURRENT_STATUS.md).
 
 ## Running from source
 
@@ -16,7 +16,7 @@ python3 -m venv .venv
 .venv/bin/ruff check src tests
 ```
 
-Machines are stored in `~/.config/ssh-panel/machines.json` (no passwords or passphrases, ever). A remote machine can be just an `~/.ssh/config` alias such as `server`. Until the settings screen exists (MON-06), edit that file by hand, for example:
+Add machines with **Machines → Manage machines** (Ctrl+M). A remote machine can be just an `~/.ssh/config` alias such as `server`. They are stored in `~/.config/ssh-panel/machines.json` (never passwords or passphrases), which looks like:
 
 ```json
 {"version": 1, "machines": [

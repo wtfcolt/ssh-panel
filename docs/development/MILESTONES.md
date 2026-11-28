@@ -6,7 +6,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 |---|---|---|---|
 | M-0 | Documentation foundation | Completed | 2026-11-28 |
 | M-1 | Architecture approved and project skeleton | Completed | 2026-11-28 |
-| M-2 | Live monitoring of all three machines | Not Started | |
+| M-2 | Live monitoring of all three machines | In Progress | |
 | M-3 | Historical data | Not Started | |
 | M-4 | Integrated terminal | Not Started | |
 | M-5 | System management | Not Started | |

@@ -2,6 +2,13 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Phase 2 live monitoring (MON-01..09)
+
+- **Trigger:** owner: "lets move on to phase 2 then".
+- **Work:** shared parsers for /proc/stat, meminfo, loadavg, uptime, net/dev, df (typed and BusyBox), mounts, os-release, cpuinfo (x86 and ARM), ps; read-only poll/static scripts; LocalCollector (in-process, statvfs in a thread) and SSHCollector; MonitorService with one asyncio task per machine, backoff reconnect, needs-action states; dashboard cards, per-machine tabs (system, resources, per-core CPU, storage, network, processes on demand), Manage machines dialog, host-key review (adds to ~/.ssh/known_hosts on accept), passphrase prompt (memory only), SSH setup guide.
+- **Decisions within the approved design:** poll interval 2 s (Q-04 proposal); process list refreshed every 3 s only while its tab is visible; last-known values kept and marked "not live" when a machine drops (a first step toward FR-HIST-05).
+- **Testing:** 57 passed, 1 skipped (cloud). Hung-machine isolation, unknown-host accept, and reconnect after a dropped connection are covered by service tests. Headless screenshots checked. Not run against `server`/`tvpc` yet.
+
 ## 2026-11-28: Verification on the developer desktop
 
 - On Linux Mint 22.3 / Python 3.12.3: needed `python3.12-venv` (installed by owner). 36 passed, 1 skipped; `SSH_PANEL_TEST_HOST=server` and `=tvpc` real-sshd tests passed. Read-only; nothing changed on the remotes.

@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Phase 1 foundation built: app skeleton, config storage, tests, SSH connection core |
-| **Phase** | PHASE-01 completed; PHASE-02 Monitoring next |
+| **Status** | Live monitoring (Phase 2) implemented; verification on `server`/`tvpc` pending |
+| **Phase** | PHASE-02 Monitoring in progress (code done, real-machine check pending) |
 | **Latest milestone** | M-1 Architecture approved and project skeleton (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
@@ -26,10 +26,11 @@
 
 | Item | State |
 |---|---|
-| Dark main window listing machines | Implemented; automated test passed; runs headless on the developer desktop. Opens on the developer's X11 display (needs `libxcb-cursor0`); content seen by eye not yet confirmed. |
+| Dark main window | Implemented; owner saw it on the X11 display with the machine list (Phase 1 version). |
+| Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. **Not yet run against `server`/`tvpc` or seen on the owner's display.** |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
-| Monitoring, dashboard, history, terminal, management, alerts | Not implemented |
+| History, terminal, management, alerts | Not implemented |
 
 ## Outstanding
 
@@ -38,9 +39,8 @@
 
 ## Upcoming priorities
 
-1. PHASE-02: worker thread + `MonitorService` (TD-015), MON-01 local collector, MON-02 SSH collector with the RES-02 script, shared parsers.
-2. MON-03 overview dashboard, MON-05 status and reconnection display, MON-06 machine settings UI (including the host-key accept dialog and passphrase prompt).
-3. Toward M-2: live view of desktop, `server`, `tvpc`.
+1. Verify Phase 2 on the developer desktop against `server` and `tvpc` (M-2).
+2. PHASE-03 history (needs RES-05 and Q-03/Q-04) or PHASE-04 terminal.
 
 ## Major outstanding issues
 
@@ -48,6 +48,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-11-28: Phase 2 live monitoring implemented (MON-01..09).
 - 2026-11-28: Architecture approved; Phase 1 foundation code (FND-02..05).
 - 2026-11-28: Phase 1 research RES-01..04 and FND-01 architecture proposal.
 - 2026-11-28: Documentation created from developer notes.

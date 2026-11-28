@@ -8,10 +8,11 @@ Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST
 |---|---|
 | `ssh_panel.config` | `Machine` model (local or ssh; alias or explicit host/port/user/key path), validation, refusal of secret fields, JSON store with atomic writes (0600), XDG paths |
 | `ssh_panel.connections` | `SSHConnection` (asyncssh; key/agent auth only, passphrase in memory only, typed errors, command timeouts, connection-lost detection), `HostKeyStore` (known_hosts checking, unknown vs changed key, accepted keys appended, hashed, to `~/.ssh/known_hosts`), `Backoff`, `keep_connected()` reconnect loop |
-| `ssh_panel.ui` | Dark Fusion theme; placeholder main window listing configured machines |
+| `ssh_panel.monitoring` | `parsers.py` (shared /proc, df, ps, os-release parsing), `script.py` (read-only remote scripts), `collectors.py` (LocalCollector, SSHCollector), `service.py` (MonitorService: background thread, asyncio task per machine, Qt signals), `models.py` |
+| `ssh_panel.ui` | Dark theme; main window with Overview dashboard cards and one tab per machine (system info, resources, Storage, Network, Processes); Manage machines dialog; host-key review and passphrase prompts; SSH setup guide |
 | `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
 
-Not yet implemented: the worker thread and `MonitorService` (TD-015) and all collectors (Phase 2), history, terminal, management, alerts.
+Not yet implemented: history, terminal, management, alerts. The local disk list comes from `/proc/self/mounts` + `statvfs` in a worker thread (a hung network mount cannot block the event loop).
 
 ## Planned architecture (from the developer notes)
 

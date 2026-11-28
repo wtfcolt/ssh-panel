@@ -329,6 +329,24 @@ def test_real_sshd(monkeypatch, tmp_path):
         await conn.connect()
         result = await conn.run("cat /proc/loadavg")
         assert result.exit_status == 0 and len(result.stdout.split()) == 5
+        # The full read-only monitoring path (MON-02) against the real machine.
+        from ssh_panel.monitoring.collectors import SSHCollector
+
+        collector = SSHCollector(conn)
+        info = await collector.static_info()
+        await collector.collect()
+        await asyncio.sleep(1)
+        snap = await collector.collect()
+        print(
+            f"\n{os.environ['SSH_PANEL_TEST_HOST']}: {info.os_name}, {info.kernel}, "
+            f"{info.cpu_model} x{info.cpu_count}; cpu {snap.cpu_percent:.1f}% "
+            f"mem {snap.mem_percent:.0f}% disks {[d.mountpoint for d in snap.disks]} "
+            f"procs {snap.process_count} missing {snap.missing}"
+        )
+        assert info.kernel and info.cpu_count > 0
+        assert snap.cpu_percent is not None and snap.mem_total > 0 and snap.missing == ()
+        assert snap.disks
+        assert await collector.processes()
         await conn.close()
 
     run(main())
