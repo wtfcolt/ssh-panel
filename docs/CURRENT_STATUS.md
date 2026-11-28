@@ -27,7 +27,7 @@
 | Item | State |
 |---|---|
 | Dark main window | Implemented; owner saw it on the X11 display with the machine list (Phase 1 version). |
-| Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. **Not yet run against `server`/`tvpc` or seen on the owner's display.** |
+| Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. Collector verified against `server` and `tvpc` from the developer desktop; **the live window not yet checked by the owner.** |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | History, terminal, management, alerts | Not implemented |

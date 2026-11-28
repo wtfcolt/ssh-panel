@@ -8,6 +8,7 @@ Chronological technical history. Newest first. Keep entries concise.
 - **Work:** shared parsers for /proc/stat, meminfo, loadavg, uptime, net/dev, df (typed and BusyBox), mounts, os-release, cpuinfo (x86 and ARM), ps; read-only poll/static scripts; LocalCollector (in-process, statvfs in a thread) and SSHCollector; MonitorService with one asyncio task per machine, backoff reconnect, needs-action states; dashboard cards, per-machine tabs (system, resources, per-core CPU, storage, network, processes on demand), Manage machines dialog, host-key review (adds to ~/.ssh/known_hosts on accept), passphrase prompt (memory only), SSH setup guide.
 - **Decisions within the approved design:** poll interval 2 s (Q-04 proposal); process list refreshed every 3 s only while its tab is visible; last-known values kept and marked "not live" when a machine drops (a first step toward FR-HIST-05).
 - **Testing:** 57 passed, 1 skipped (cloud). Hung-machine isolation, unknown-host accept, and reconnect after a dropped connection are covered by service tests. Headless screenshots checked. Not run against `server`/`tvpc` yet.
+- **Verified on the developer desktop (same day):** 57 passed; real-machine collector test passed: `server` Ubuntu 26.04.1, i5-12400T x12, disks /, /boot/efi, /mnt/backup, 371 processes; `tvpc` Linux Mint 22.3, Ryzen 5 3500U x8, disks /, /boot/efi, 285 processes; no missing sections. GUI not yet checked by the owner.
 
 ## 2026-11-28: Verification on the developer desktop
 

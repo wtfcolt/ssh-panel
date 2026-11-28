@@ -4,7 +4,8 @@
 
 - **Done:** MON-01..09 implemented. Files: `src/ssh_panel/monitoring/` (parsers, script, collectors, service, models), `src/ssh_panel/ui/` (dashboard, machine_view, dialogs, widgets, format, state, main_window), `app.py`. Tests: `tests/test_parsers.py`, `tests/test_monitoring.py`, `tests/test_app.py`; the optional `sshd` test now also runs the full SSH collector.
 - **Tests:** 57 passed, 1 skipped in the cloud; real-sshd test passed against a local OpenSSH sshd.
-- **Not verified:** `server` and `tvpc`; the owner's display.
+- **Verified:** 57 tests and the real-machine collector test pass on the developer desktop against `server` and `tvpc`.
+- **Not verified:** the live window on the owner's display (step 2 below).
 - **Developer desktop:** owner's tray-icon note kept in `git stash` (`stash@{0}`), recorded on main as N-004. Do not use `gnome-screenshot` there (crashes Cinnamon).
 
 ## Exact next action

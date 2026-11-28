@@ -18,7 +18,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 |---|---|---|---|
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
 | PHASE-01 | Foundation: research, architecture, project setup | M-1 | Completed 2026-11-28 |
-| PHASE-02 | Monitoring | M-2 | In Progress (implemented; real-machine check pending) |
+| PHASE-02 | Monitoring | M-2 | In Progress (collectors verified on real machines; owner UI check pending) |
 | PHASE-03 | Historical data | M-3 | Not Started |
 | PHASE-04 | Terminal | M-4 | Not Started |
 | PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
