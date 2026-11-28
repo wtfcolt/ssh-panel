@@ -6,7 +6,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 |---|---|---|---|
 | M-0 | Documentation foundation | Completed | 2026-11-28 |
 | M-1 | Architecture approved and project skeleton | Completed | 2026-11-28 |
-| M-2 | Live monitoring of all three machines | In Progress | |
+| M-2 | Live monitoring of all three machines | Completed | 2026-11-28 |
 | M-3 | Historical data | Not Started | |
 | M-4 | Integrated terminal | Not Started | |
 | M-5 | System management | Not Started | |
@@ -31,6 +31,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 
 - **Goal:** First usable version.
 - **Scope:** PHASE-02.
+- **Verification (2026-11-28):** owner ran ssh-panel with the desktop, `server` and `tvpc` and reported "everything looked good"; 57 tests and the real-machine collector test passed on the desktop. Disconnect isolation and automatic reconnect are verified by automated tests; whether the owner also unplugged a machine by hand was not reported.
 - **Criteria:** Desktop (local), `server`, and `tvpc` shown in the overview and tabbed views with every FR-DASH-03 metric; disconnecting one machine leaves the others updating; it reconnects automatically; machines can be added/edited/removed; no passwords stored.
 
 ## M-3: Historical data

@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Live monitoring (Phase 2) implemented; verification on `server`/`tvpc` pending |
-| **Phase** | PHASE-02 Monitoring in progress (code done, real-machine check pending) |
-| **Latest milestone** | M-1 Architecture approved and project skeleton (2026-11-28) |
+| **Status** | Live monitoring of all three machines works (M-2) |
+| **Phase** | PHASE-02 completed; PHASE-03 history or PHASE-04 terminal next |
+| **Latest milestone** | M-2 Live monitoring of all three machines (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
 ## Completed
@@ -27,7 +27,7 @@
 | Item | State |
 |---|---|
 | Dark main window | Implemented; owner saw it on the X11 display with the machine list (Phase 1 version). |
-| Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. Collector verified against `server` and `tvpc` from the developer desktop; **the live window not yet checked by the owner.** |
+| Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. Verified against `server` and `tvpc`; owner checked the live window ("everything looked good"). |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
 | History, terminal, management, alerts | Not implemented |
@@ -39,8 +39,8 @@
 
 ## Upcoming priorities
 
-1. Verify Phase 2 on the developer desktop against `server` and `tvpc` (M-2).
-2. PHASE-03 history (needs RES-05 and Q-03/Q-04) or PHASE-04 terminal.
+1. PHASE-03 history: RES-05 storage research, then Q-03 (SQLite) and Q-04 (interval, retention, background collection) for the owner.
+2. PHASE-04 terminal (research done in RES-04).
 
 ## Major outstanding issues
 
