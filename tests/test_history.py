@@ -5,7 +5,7 @@ import sqlite3
 import time
 
 import pytest
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config.models import ConfigError
 from ssh_panel.config.settings import AppSettings, SettingsStore
@@ -35,7 +35,7 @@ def snap(cpu=10.0, mem_avail=600, disk_used=50):
 
 @pytest.fixture
 def qapp():
-    return QCoreApplication.instance() or QCoreApplication([])
+    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -35,6 +36,8 @@ ACTION_LABELS = {
 class MachineCard(QFrame):
     open_requested = Signal(str)  # machine id
     action_requested = Signal(str)  # machine id
+    move_requested = Signal(str, int)  # machine id, -1 (earlier) or +1 (later)
+    hide_requested = Signal(str)
 
     def __init__(self, state: MachineState, parent=None) -> None:
         super().__init__(parent)
@@ -62,6 +65,11 @@ class MachineCard(QFrame):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setStyleSheet(f"color: {COLORS['warn']};")
+        self.alerts = QLabel()
+        self.alerts.setWordWrap(True)
+        self.alerts.setStyleSheet(f"color: {COLORS['error']}; font-weight: 600;")
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._context_menu)
         self.action = QPushButton()
         self.action.clicked.connect(lambda: self.action_requested.emit(self.machine_id))
 
@@ -80,9 +88,19 @@ class MachineCard(QFrame):
         layout.addWidget(self.subtitle)
         layout.addLayout(grid)
         layout.addWidget(self.details)
+        layout.addWidget(self.alerts)
         layout.addWidget(self.message)
         layout.addWidget(self.action)
         self.update_state(state)
+
+    def _context_menu(self, pos) -> None:
+        menu = QMenu(self)
+        menu.addAction("Open", lambda: self.open_requested.emit(self.machine_id))
+        menu.addSeparator()
+        menu.addAction("Move earlier", lambda: self.move_requested.emit(self.machine_id, -1))
+        menu.addAction("Move later", lambda: self.move_requested.emit(self.machine_id, 1))
+        menu.addAction("Hide from overview", lambda: self.hide_requested.emit(self.machine_id))
+        menu.exec(self.mapToGlobal(pos))
 
     def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         self.open_requested.emit(self.machine_id)
@@ -133,6 +151,8 @@ class MachineCard(QFrame):
                 + ("<br><i>Last known values (not live)</i>" if stale else "")
             )
 
+        self.alerts.setText("  ".join(f"⚠ {t}" for t in state.alerts.values()))
+        self.alerts.setVisible(bool(state.alerts))
         needs_action = state.status.health is Health.NEEDS_ACTION
         show_message = state.status.health in (Health.NEEDS_ACTION, Health.RECONNECTING)
         self.message.setText(state.status.message if show_message else "")
@@ -144,10 +164,16 @@ class MachineCard(QFrame):
 class OverviewPage(QWidget):
     open_requested = Signal(str)
     action_requested = Signal(str)
+    layout_changed = Signal(list, list)  # card order (machine ids), hidden machine ids
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.cards: dict[str, MachineCard] = {}
+        self.order: list[str] = []
+        self.hidden: list[str] = []
+        self._states: list[MachineState] = []
+        self.show_hidden = QPushButton()
+        self.show_hidden.clicked.connect(self._unhide_all)
         self._grid = QGridLayout()
         self._grid.setSpacing(12)
         inner = QWidget()
@@ -163,21 +189,72 @@ class OverviewPage(QWidget):
         scroll.setWidget(inner)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        bar = QHBoxLayout()
+        bar.setContentsMargins(10, 6, 10, 0)
+        hint = QLabel("Right-click a card to move or hide it.")
+        hint.setStyleSheet(f"color: {COLORS['muted']};")
+        bar.addWidget(hint)
+        bar.addStretch(1)
+        bar.addWidget(self.show_hidden)
+        layout.addLayout(bar)
         layout.addWidget(scroll)
         self._columns = 3
 
+    def set_layout(self, order: list[str], hidden: list[str]) -> None:
+        self.order, self.hidden = list(order), list(hidden)
+
     def set_machines(self, states: list[MachineState]) -> None:
+        self._states = list(states)
         for card in self.cards.values():
             card.setParent(None)
             card.deleteLater()
         self.cards = {}
-        for i, state in enumerate(states):
+        rank = {mid: i for i, mid in enumerate(self.order)}
+        ordered = sorted(
+            enumerate(states), key=lambda p: rank.get(p[1].machine.id, len(rank) + p[0])
+        )
+        shown = [s for _, s in ordered if s.machine.id not in self.hidden]
+        for i, state in enumerate(shown):
             card = MachineCard(state)
             card.open_requested.connect(self.open_requested)
             card.action_requested.connect(self.action_requested)
+            card.move_requested.connect(self._move)
+            card.hide_requested.connect(self._hide)
             self.cards[state.machine.id] = card
             self._grid.addWidget(card, i // self._columns, i % self._columns)
-        self.empty.setVisible(not states)
+        hidden = sum(1 for s in states if s.machine.id in self.hidden)
+        self.show_hidden.setText(f"Show hidden machines ({hidden})")
+        self.show_hidden.setVisible(hidden > 0)
+        self.empty.setVisible(not shown)
+
+    def visible_order(self) -> list[str]:
+        return list(self.cards)
+
+    def _ids(self) -> list[str]:
+        rank = {mid: i for i, mid in enumerate(self.order)}
+        ids = [s.machine.id for s in self._states]
+        return sorted(ids, key=lambda m: rank.get(m, len(rank) + ids.index(m)))
+
+    def _move(self, machine_id: str, step: int) -> None:
+        ids = [m for m in self._ids() if m not in self.hidden]
+        i = ids.index(machine_id)
+        j = max(0, min(len(ids) - 1, i + step))
+        ids[i], ids[j] = ids[j], ids[i]
+        self.order = ids + [m for m in self._ids() if m in self.hidden]
+        self._changed()
+
+    def _hide(self, machine_id: str) -> None:
+        if machine_id not in self.hidden:
+            self.hidden.append(machine_id)
+        self._changed()
+
+    def _unhide_all(self) -> None:
+        self.hidden = []
+        self._changed()
+
+    def _changed(self) -> None:
+        self.set_machines(self._states)
+        self.layout_changed.emit(list(self.order), list(self.hidden))
 
     def update_state(self, state: MachineState) -> None:
         card = self.cards.get(state.machine.id)

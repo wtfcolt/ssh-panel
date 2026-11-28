@@ -15,6 +15,7 @@ class MachineState:
     static: StaticInfo | None = None
     snapshot: Snapshot | None = None  # last known values, kept while disconnected
     last_known: dict | None = None  # newest stored sample from a previous run (HIST-04)
+    alerts: dict[str, str] = field(default_factory=dict)  # active alert key -> title (ALRT-01)
 
     @property
     def online(self) -> bool:

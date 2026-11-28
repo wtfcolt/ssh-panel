@@ -6,10 +6,13 @@ import copy
 import dataclasses
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QVBoxLayout,
@@ -46,6 +49,34 @@ class SettingsDialog(QDialog):
         form.addRow("Keep 1-minute averages for", self.minute)
         form.addRow("Keep 15-minute averages for", self.quarter)
         form.addRow("External terminal command", self.terminal)
+        self.close_to_tray = QCheckBox("Closing the window keeps monitoring in the system tray")
+        self.close_to_tray.setChecked(settings.close_to_tray)
+        form.addRow("Window", self.close_to_tray)
+
+        # Alerts (ALRT-01/02)
+        self.alerts_enabled = QCheckBox(
+            "Enable alerts (desktop notifications and warnings on the cards)"
+        )
+        self.alerts_enabled.setChecked(settings.alerts_enabled)
+        self.cpu_pct = spin(settings.alert_cpu_pct, 1, 100, " %")
+        self.cpu_minutes = spin(settings.alert_cpu_minutes, 0, 120, " min")
+        self.mem_pct = spin(settings.alert_mem_pct, 1, 100, " %")
+        self.disk_pct = spin(settings.alert_disk_pct, 1, 100, " %")
+        self.offline = QCheckBox("Alert when a machine goes offline and when it is back")
+        self.offline.setChecked(settings.alert_offline)
+        self.grace = spin(settings.alert_offline_grace_s, 0, 3600, " s")
+        alerts = QGroupBox("Alerts")
+        af = QFormLayout(alerts)
+        af.addRow(self.alerts_enabled)
+        cpu_row = QHBoxLayout()
+        cpu_row.addWidget(self.cpu_pct)
+        cpu_row.addWidget(QLabel("for at least"))
+        cpu_row.addWidget(self.cpu_minutes)
+        af.addRow("CPU above", cpu_row)
+        af.addRow("Memory above", self.mem_pct)
+        af.addRow("Any disk above", self.disk_pct)
+        af.addRow(self.offline)
+        af.addRow("Ignore drops shorter than", self.grace)
         hint = QLabel(
             "A shorter poll interval gives finer graphs but adds load on the machines. "
             "Example terminal command: <code>konsole -e</code>"
@@ -61,6 +92,7 @@ class SettingsDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
+        layout.addWidget(alerts)
         layout.addWidget(hint)
         layout.addWidget(self.error)
         layout.addWidget(buttons)
@@ -74,6 +106,14 @@ class SettingsDialog(QDialog):
             history_minute_days=self.minute.value(),
             history_quarter_days=self.quarter.value(),
             external_terminal=self.terminal.text().strip(),
+            close_to_tray=self.close_to_tray.isChecked(),
+            alerts_enabled=self.alerts_enabled.isChecked(),
+            alert_cpu_pct=self.cpu_pct.value(),
+            alert_cpu_minutes=self.cpu_minutes.value(),
+            alert_mem_pct=self.mem_pct.value(),
+            alert_disk_pct=self.disk_pct.value(),
+            alert_offline=self.offline.isChecked(),
+            alert_offline_grace_s=self.grace.value(),
         )
         try:
             s.validate()

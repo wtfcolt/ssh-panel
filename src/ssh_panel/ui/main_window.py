@@ -4,17 +4,30 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import time
 
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QLabel, QMainWindow, QMessageBox, QTabWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QTabWidget,
+)
 
 from ssh_panel import __version__
+from ssh_panel.alerts.engine import AlertEngine, Rules
+from ssh_panel.config.backup import export_text, parse_backup
 from ssh_panel.config.models import ConfigError, Machine
 from ssh_panel.config.settings import AppSettings
 from ssh_panel.config.store import ConfigStore
+from ssh_panel.connections.hostkeys import HostKeyStore
 from ssh_panel.history.store import Retention
 from ssh_panel.monitoring.models import Health
 from ssh_panel.ui.dashboard import OverviewPage
+from ssh_panel.ui.diagnostics_dialog import DiagnosticsDialog
 from ssh_panel.ui.dialogs import (
     ManageMachinesDialog,
     SshGuideDialog,
@@ -26,6 +39,7 @@ from ssh_panel.ui.settings_dialog import SettingsDialog
 from ssh_panel.ui.state import MachineState
 from ssh_panel.ui.terminal_page import TerminalPage
 from ssh_panel.ui.theme import COLORS
+from ssh_panel.ui.tray import Tray, app_icon
 
 log = logging.getLogger(__name__)
 
@@ -41,9 +55,11 @@ class MainWindow(QMainWindow):
         settings=None,
         settings_store=None,
         management=None,
+        tray: Tray | None = None,
     ) -> None:
         super().__init__()
         self.setWindowTitle(f"ssh-panel {__version__}")
+        self.setWindowIcon(app_icon())
         self.resize(1200, 780)
         self.service = service
         self.store = store
@@ -51,6 +67,13 @@ class MainWindow(QMainWindow):
         self.settings = settings or AppSettings()
         self.settings_store = settings_store
         self.management = management
+        self.alerts = AlertEngine(Rules.from_settings(self.settings))
+        self.tray = tray
+        self._quitting = False
+        self._told_about_tray = False
+        if tray is not None:
+            tray.show_requested.connect(self.show_from_tray)
+            tray.quit_requested.connect(self.quit)
         self.states: dict[str, MachineState] = {}
         self.views: dict[str, MachineView] = {}
         self._series_requests: dict[int, float] = {}
@@ -60,6 +83,8 @@ class MainWindow(QMainWindow):
         self.overview = OverviewPage()
         self.overview.open_requested.connect(self.open_machine)
         self.overview.action_requested.connect(self.handle_action)
+        self.overview.set_layout(self.settings.card_order, self.settings.hidden_cards)
+        self.overview.layout_changed.connect(self._save_layout)
         self.tabs.addTab(self.overview, "Overview")
         self.terminals = TerminalPage()
         self.terminals.external_command = self.settings.external_terminal
@@ -82,6 +107,11 @@ class MainWindow(QMainWindow):
             service.status.connect(self._on_status)
             service.processes.connect(self._on_processes)
         self._apply_machines(machines)
+        # Offline alerts wait for a grace period, so check now and then.
+        self._alert_timer = QTimer(self)
+        self._alert_timer.setInterval(5000)
+        self._alert_timer.timeout.connect(self._alert_tick)
+        self._alert_timer.start()
 
     # ---- menus ------------------------------------------------------------------------
 
@@ -96,9 +126,16 @@ class MainWindow(QMainWindow):
         settings.triggered.connect(self.edit_settings)
         machines.addAction(settings)
         machines.addSeparator()
+        export = QAction("&Export backup…", self)
+        export.triggered.connect(self.export_backup)
+        machines.addAction(export)
+        import_ = QAction("&Import backup…", self)
+        import_.triggered.connect(self.import_backup)
+        machines.addAction(import_)
+        machines.addSeparator()
         quit_action = QAction("&Quit", self)
         quit_action.setShortcut(QKeySequence.StandardKey.Quit)
-        quit_action.triggered.connect(self.close)
+        quit_action.triggered.connect(self.quit)
         machines.addAction(quit_action)
         view = self.menuBar().addMenu("&View")
         overview = QAction("&Overview", self)
@@ -128,11 +165,15 @@ class MainWindow(QMainWindow):
         for machine_id in list(self.views):
             if machine_id not in self.states or self.states[machine_id] is not old.get(machine_id):
                 self._close_view(machine_id)
+        for machine_id, prev in old.items():
+            if self.states.get(machine_id) is not prev:
+                self.alerts.forget(machine_id)
         self.overview.set_machines(list(self.states.values()))
         self.terminals.set_machines(machines)
         for m in machines:
             self._open_view(m.id, focus=False)
         self.statusBar().showMessage(f"{len(machines)} machine(s)")
+        self._update_tray()
 
     def _open_view(self, machine_id: str, focus: bool) -> None:
         view = self.views.get(machine_id)
@@ -144,6 +185,7 @@ class MainWindow(QMainWindow):
             view.terminal_requested.connect(self.open_terminal)
             view.external_terminal_requested.connect(self.open_external_terminal)
             view.terminal_script_requested.connect(self.open_terminal_script)
+            view.diagnose_requested.connect(self.diagnose)
             view.commands.set_saved(self.settings.saved_commands)
             view.commands.saved_changed.connect(self.set_saved_commands)
             view.history.series_requested.connect(self._request_series)
@@ -180,6 +222,17 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.terminals)
         return session
 
+    def diagnose(self, machine_id: str) -> DiagnosticsDialog | None:
+        state = self.states.get(machine_id)
+        if state is None:
+            return None
+        host_keys = self.service.host_keys if self.service is not None else HostKeyStore()
+        ssh_config = self.service.ssh_config if self.service is not None else None
+        dlg = DiagnosticsDialog(state.machine, host_keys, ssh_config, self)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dlg.show()
+        return dlg
+
     def set_saved_commands(self, saved: list) -> None:
         new = dataclasses.replace(self.settings, saved_commands=list(saved))
         try:
@@ -207,12 +260,75 @@ class MainWindow(QMainWindow):
         except (ConfigError, OSError) as exc:
             QMessageBox.critical(self, "Could not save", str(exc))
             return
-        self.settings = dlg.settings
+        self._apply_settings(dlg.settings)
+
+    def _apply_settings(self, settings: AppSettings) -> None:
+        self.settings = settings
         self.terminals.external_command = self.settings.external_terminal
         if self.service is not None:
             self.service.interval = self.settings.poll_interval_s
         if self.history is not None:
             self.history.set_retention(retention_from(self.settings))
+        self.alerts.set_rules(Rules.from_settings(self.settings))
+
+    def _save_layout(self, order: list, hidden: list) -> None:
+        self._update_settings(card_order=list(order), hidden_cards=list(hidden))
+
+    def _update_settings(self, **changes) -> bool:
+        new = dataclasses.replace(self.settings, **changes)
+        try:
+            if self.settings_store is not None:
+                self.settings_store.save(new)
+        except (ConfigError, OSError) as exc:
+            QMessageBox.critical(self, "Could not save", str(exc))
+            return False
+        self.settings = new
+        return True
+
+    # ---- alerts (ALRT-01/02) -------------------------------------------------------------
+
+    def _handle_alerts(self, machine_id: str, alerts) -> None:
+        state = self.states.get(machine_id)
+        if state is None or not alerts:
+            return
+        for a in alerts:
+            if a.severity == "warning":
+                state.alerts[a.key] = a.title.split(": ", 1)[-1]
+            else:
+                state.alerts.pop(a.key, None)
+            log.info("Alert %s: %s %s", a.severity, a.title, a.body)
+            if self.tray is not None:
+                self.tray.notify(a.title, a.body, warning=a.severity == "warning")
+        self._refresh(machine_id)
+        self._update_tray()
+
+    def _alert_tick(self) -> None:
+        now = time.time()
+        for machine_id, state in list(self.states.items()):
+            self._handle_alerts(machine_id, self.alerts.tick(machine_id, state.machine.name, now))
+
+    def _update_tray(self) -> None:
+        if self.tray is None:
+            return
+        problems = [s for s in self.states.values() if s.alerts]
+        if problems:
+            tip = "ssh-panel: " + "; ".join(
+                f"{s.machine.name}: {', '.join(s.alerts.values())}" for s in problems
+            )
+        else:
+            tip = f"ssh-panel: {len(self.states)} machine(s), no alerts"
+        self.tray.set_state(len(problems), tip)
+
+    # ---- tray (ALRT-07) ----------------------------------------------------------------
+
+    def show_from_tray(self) -> None:
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def quit(self) -> None:
+        self._quitting = True
+        self.close()
 
     # ---- history -------------------------------------------------------------------------
 
@@ -241,6 +357,65 @@ class MainWindow(QMainWindow):
             if state is not None and state.snapshot is None:
                 state.last_known = values
                 self._refresh(machine_id)
+
+    # ---- backup (ALRT-06) ---------------------------------------------------------------
+
+    def export_backup(self, path: str | None = None) -> None:
+        if path is None:
+            path, _ = QFileDialog.getSaveFileName(
+                self, "Export backup", "ssh-panel-backup.json", "JSON files (*.json)"
+            )
+        if not path:
+            return
+        text = export_text([s.machine for s in self.states.values()], self.settings)
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        except OSError as exc:
+            QMessageBox.critical(self, "Could not export", str(exc))
+            return
+        self.statusBar().showMessage(f"Exported {len(self.states)} machine(s) to {path}", 8000)
+
+    def import_backup(self, path: str | None = None, ask: bool = True) -> bool:
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(
+                self, "Import backup", "", "JSON files (*.json);;All files (*)"
+            )
+        if not path:
+            return False
+        try:
+            with open(path, encoding="utf-8") as fh:
+                machines, settings = parse_backup(fh.read())
+        except (OSError, ConfigError) as exc:
+            QMessageBox.critical(self, "Could not import", str(exc))
+            return False
+        if (
+            ask
+            and QMessageBox.question(
+                self,
+                "Import backup",
+                f"Replace your {len(self.states)} machine(s) and settings with the "
+                f"{len(machines)} machine(s) and settings from this file?",
+            )
+            != QMessageBox.StandardButton.Yes
+        ):
+            return False
+        try:
+            if self.store is not None:
+                self.store.save_machines(machines)
+            if self.settings_store is not None:
+                self.settings_store.save(settings)
+        except (ConfigError, OSError) as exc:
+            QMessageBox.critical(self, "Could not save", str(exc))
+            return False
+        self._apply_settings(settings)
+        self.overview.set_layout(settings.card_order, settings.hidden_cards)
+        self._apply_machines(machines)
+        for view in self.views.values():
+            view.commands.set_saved(settings.saved_commands)
+        if self.service is not None:
+            self.service.set_machines(machines)
+        return True
 
     def manage_machines(self) -> None:
         dlg = ManageMachinesDialog([s.machine for s in self.states.values()], self)
@@ -289,9 +464,12 @@ class MainWindow(QMainWindow):
             self.tabs.setTabText(index, state.machine.name + dot)
 
     def _on_snapshot(self, machine_id: str, snapshot) -> None:
-        if machine_id in self.states:
-            self.states[machine_id].snapshot = snapshot
+        state = self.states.get(machine_id)
+        if state is not None:
+            state.snapshot = snapshot
             self._refresh(machine_id)
+            alerts = self.alerts.on_snapshot(machine_id, state.machine.name, snapshot, time.time())
+            self._handle_alerts(machine_id, alerts)
 
     def _on_static(self, machine_id: str, info) -> None:
         if machine_id in self.states:
@@ -304,6 +482,8 @@ class MainWindow(QMainWindow):
             return
         state.status = status
         self._refresh(machine_id)
+        alerts = self.alerts.on_status(machine_id, state.machine.name, status, time.time())
+        self._handle_alerts(machine_id, alerts)
 
     def _on_processes(self, machine_id: str, procs) -> None:
         view = self.views.get(machine_id)
@@ -315,12 +495,32 @@ class MainWindow(QMainWindow):
             self.service.request_processes(machine_id)
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        tray = self.tray
+        if (
+            not self._quitting and self.settings.close_to_tray
+            and tray is not None and tray.available
+        ):  # fmt: skip
+            # Keep monitoring in the background; Quit from the tray menu or Machines menu.
+            event.ignore()
+            self.hide()
+            if not self._told_about_tray:
+                self._told_about_tray = True
+                tray.notify(
+                    "ssh-panel is still running",
+                    "Monitoring continues in the tray. Use Quit to exit.",
+                    warning=False,
+                )
+            return
         self.terminals.close_all()
         if self.service is not None:
             self.service.stop()
         if self.history is not None:
             self.history.stop()
+        if tray is not None:
+            tray.hide()
         super().closeEvent(event)
+        if tray is not None:
+            QApplication.instance().quit()  # quit-on-last-window-closed is off with a tray
 
 
 def retention_from(settings: AppSettings) -> Retention:

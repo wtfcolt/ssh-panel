@@ -5,7 +5,7 @@ import time
 
 import asyncssh
 import pytest
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config import Machine, MachineKind
 from ssh_panel.connections import Backoff, HostKeyStore, SSHConnection
@@ -116,7 +116,7 @@ def pump(app, until, timeout=15.0):
 
 @pytest.fixture
 def qapp():
-    return QCoreApplication.instance() or QCoreApplication([])
+    return QApplication.instance() or QApplication([])
 
 
 def test_service_hung_machine_does_not_block_others(qapp, ssh_env):

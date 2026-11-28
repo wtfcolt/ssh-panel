@@ -183,6 +183,7 @@ class MachineView(QWidget):
     external_terminal_requested = Signal(str)
     # machine id, script, title: one-off terminal session (sudo actions, TD-020)
     terminal_script_requested = Signal(str, str, str)
+    diagnose_requested = Signal(str)
 
     def __init__(self, state: MachineState, parent=None, management=None) -> None:
         super().__init__(parent)
@@ -211,6 +212,10 @@ class MachineView(QWidget):
         terminal.clicked.connect(lambda: self.terminal_requested.emit(self.machine_id))
         external = QPushButton("External terminal")
         external.clicked.connect(lambda: self.external_terminal_requested.emit(self.machine_id))
+        diagnose = QPushButton("Check connection")
+        diagnose.setToolTip("Step-by-step, read-only connection check")
+        diagnose.clicked.connect(lambda: self.diagnose_requested.emit(self.machine_id))
+        header.addWidget(diagnose)
         header.addWidget(terminal)
         header.addWidget(external)
 

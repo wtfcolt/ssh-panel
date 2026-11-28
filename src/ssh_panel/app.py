@@ -17,9 +17,12 @@ from ssh_panel.management.service import ManagementService
 from ssh_panel.monitoring.service import MonitorService
 from ssh_panel.ui.main_window import MainWindow, retention_from
 from ssh_panel.ui.theme import apply_dark_theme
+from ssh_panel.ui.tray import Tray
 
 
-def build_window(paths: AppPaths | None = None, start_monitoring: bool = True) -> MainWindow:
+def build_window(
+    paths: AppPaths | None = None, start_monitoring: bool = True, tray: bool = False
+) -> MainWindow:
     paths = paths or AppPaths.default()
     store = ConfigStore(paths.machines_file)
     settings_store = SettingsStore(paths.settings_file)
@@ -48,6 +51,7 @@ def build_window(paths: AppPaths | None = None, start_monitoring: bool = True) -
         settings=settings,
         settings_store=settings_store,
         management=ManagementService(service),
+        tray=Tray() if tray else None,
     )
     if start_monitoring:
         history.start()
@@ -61,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName("ssh-panel")
     apply_dark_theme(app)
-    window = build_window()
+    window = build_window(tray=True)
+    if window.tray is not None and window.tray.available:
+        # Closing the window keeps monitoring in the tray (ALRT-07); Quit exits.
+        app.setQuitOnLastWindowClosed(False)
     window.show()
     return app.exec()
