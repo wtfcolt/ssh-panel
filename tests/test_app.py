@@ -34,7 +34,7 @@ def test_window_shows_live_local_machine(tmp_path):
     try:
         assert app.style().name().lower() == "fusion"
         assert app.palette().window().color().name() == COLORS["window"]
-        assert window.tabs.count() == 2  # Overview + "This computer"
+        assert window.tabs.count() == 3  # Overview, Terminals, "This computer"
         card = window.overview.cards["local"]
         # Two polls are needed before CPU % exists.
         assert pump(

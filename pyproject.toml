@@ -10,9 +10,11 @@ readme = "README.md"
 requires-python = ">=3.11"
 # License not chosen yet (inbox Q-11).
 dependencies = [
-    # GUI. Upper bound kept below the next minor until the terminal binding
-    # (pyside6-qtermwidget, Phase 4) fixes the exact version (RISK-05).
-    "PySide6-Essentials>=6.8,<6.13",
+    # GUI. Pinned to the exact version the terminal binding is built for (RISK-05):
+    # upgrade both together.
+    "PySide6-Essentials==6.11.2",
+    # Embedded terminal widget (TD-017; GPL, see inbox Q-11).
+    "pyside6-qtermwidget==0.6.6.11.2",
     # Monitoring and management commands over SSH (TD-012).
     # The bcrypt extra is required to open passphrase-protected OpenSSH keys (FR-SSH-04).
     "asyncssh[bcrypt]>=2.21,<3",

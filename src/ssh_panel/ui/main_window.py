@@ -20,6 +20,7 @@ from ssh_panel.ui.dialogs import (
 )
 from ssh_panel.ui.machine_view import MachineView
 from ssh_panel.ui.state import MachineState
+from ssh_panel.ui.terminal_page import TerminalPage
 from ssh_panel.ui.theme import COLORS
 
 log = logging.getLogger(__name__)
@@ -47,6 +48,8 @@ class MainWindow(QMainWindow):
         self.overview.open_requested.connect(self.open_machine)
         self.overview.action_requested.connect(self.handle_action)
         self.tabs.addTab(self.overview, "Overview")
+        self.terminals = TerminalPage()
+        self.tabs.addTab(self.terminals, "Terminals")
         self.setCentralWidget(self.tabs)
 
         self.config_note = QLabel(config_error or "")
@@ -80,6 +83,10 @@ class MainWindow(QMainWindow):
         overview.setShortcut(QKeySequence("Ctrl+0"))
         overview.triggered.connect(lambda: self.tabs.setCurrentIndex(0))
         view.addAction(overview)
+        terminals = QAction("&Terminals", self)
+        terminals.setShortcut(QKeySequence("Ctrl+T"))
+        terminals.triggered.connect(lambda: self.tabs.setCurrentWidget(self.terminals))
+        view.addAction(terminals)
         help_menu = self.menuBar().addMenu("&Help")
         guide = QAction("&SSH setup guide", self)
         guide.triggered.connect(lambda: SshGuideDialog(self).exec())
@@ -100,6 +107,7 @@ class MainWindow(QMainWindow):
             if machine_id not in self.states or self.states[machine_id] is not old.get(machine_id):
                 self._close_view(machine_id)
         self.overview.set_machines(list(self.states.values()))
+        self.terminals.set_machines(machines)
         for m in machines:
             self._open_view(m.id, focus=False)
         self.statusBar().showMessage(f"{len(machines)} machine(s)")
@@ -111,6 +119,8 @@ class MainWindow(QMainWindow):
             view = MachineView(state)
             view.processes_requested.connect(self._request_processes)
             view.action_requested.connect(self.handle_action)
+            view.terminal_requested.connect(self.open_terminal)
+            view.external_terminal_requested.connect(self.open_external_terminal)
             self.views[machine_id] = view
             self.tabs.addTab(view, state.machine.name)
         if focus:
@@ -125,6 +135,19 @@ class MainWindow(QMainWindow):
     def open_machine(self, machine_id: str) -> None:
         if machine_id in self.states:
             self._open_view(machine_id, focus=True)
+
+    def open_terminal(self, machine_id: str):
+        state = self.states.get(machine_id)
+        if state is None:
+            return None
+        session = self.terminals.open_session(state.machine)
+        self.tabs.setCurrentWidget(self.terminals)
+        return session
+
+    def open_external_terminal(self, machine_id: str) -> None:
+        state = self.states.get(machine_id)
+        if state is not None:
+            self.terminals.open_external(state.machine)
 
     def manage_machines(self) -> None:
         dlg = ManageMachinesDialog([s.machine for s in self.states.values()], self)
@@ -199,6 +222,7 @@ class MainWindow(QMainWindow):
             self.service.request_processes(machine_id)
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        self.terminals.close_all()
         if self.service is not None:
             self.service.stop()
         super().closeEvent(event)

@@ -122,6 +122,8 @@ class ProcessTable(QWidget):
 class MachineView(QWidget):
     processes_requested = Signal(str)
     action_requested = Signal(str)
+    terminal_requested = Signal(str)
+    external_terminal_requested = Signal(str)
 
     def __init__(self, state: MachineState, parent=None) -> None:
         super().__init__(parent)
@@ -141,6 +143,12 @@ class MachineView(QWidget):
         header.addWidget(self.badge)
         header.addStretch(1)
         header.addWidget(self.action)
+        terminal = QPushButton("Open terminal")
+        terminal.clicked.connect(lambda: self.terminal_requested.emit(self.machine_id))
+        external = QPushButton("External terminal")
+        external.clicked.connect(lambda: self.external_terminal_requested.emit(self.machine_id))
+        header.addWidget(terminal)
+        header.addWidget(external)
 
         # System information (FR-DASH-03)
         self.info_labels = {
