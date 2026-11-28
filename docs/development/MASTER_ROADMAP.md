@@ -19,15 +19,15 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-00 | Documentation foundation | M-0 | Completed (docs only) |
 | PHASE-01 | Foundation: research, architecture, project setup | M-1 | Completed 2026-11-28 |
 | PHASE-02 | Monitoring | M-2 | Completed 2026-11-28 |
-| PHASE-03 | Historical data | M-3 | In Progress (implemented, verification pending) |
-| PHASE-04 | Terminal | M-4 | In Progress (implemented, verification pending) |
+| PHASE-03 | Historical data | M-3 | Completed 2026-11-28 |
+| PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
 | PHASE-05 | System management | M-5 | Awaiting Approval (feature set proposed) |
 | PHASE-06 | Alerts and polish | M-6 | Awaiting Approval (feature set proposed) |
 | PHASE-07 | Packaging and distribution | M-7 | Awaiting Clarification (Q-09) |
 
 ## Next up
 
-1. Verify PHASE-03 history and PHASE-04 terminal on the developer desktop and with the owner, then mark M-3 and M-4.
+1. Owner's choice: PHASE-05 management or PHASE-06 alerts (each feature set needs approval).
 2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
@@ -84,19 +84,19 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | In Progress | RES-05, MON-01 | FR-HIST-01/03/04; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | In Progress | HIST-01 | FR-HIST-02, FR-DASH-04; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| HIST-03 | Configurable polling interval and retention | P2 | In Progress | HIST-01, Q-04 | FR-MON-09, FR-HIST-06; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| HIST-04 | Last-known metrics for unavailable machines | P2 | In Progress | HIST-01 | FR-HIST-05; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| HIST-01 | Local historical metric storage per machine, survives disconnects | P2 | Completed 2026-11-28 | RES-05, MON-01 | FR-HIST-01/03/04; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| HIST-02 | Historical graphs (CPU, memory, disk, network) | P2 | Completed 2026-11-28 | HIST-01 | FR-HIST-02, FR-DASH-04; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| HIST-03 | Configurable polling interval and retention | P2 | Completed 2026-11-28 | HIST-01, Q-04 | FR-MON-09, FR-HIST-06; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| HIST-04 | Last-known metrics for unavailable machines | P2 | Completed 2026-11-28 | HIST-01 | FR-HIST-05; tests pass (cloud, desktop, server, tvpc); owner checked the app |
 
 ## PHASE-04: Terminal
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | In Progress | RES-04, FND-05 | FR-TERM-01/02/09/11; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | In Progress | TERM-01 | FR-TERM-03/04/05; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| TERM-03 | Command history, copy/paste, reconnection | P2 | In Progress | TERM-01 | FR-TERM-06/07/08; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
-| TERM-04 | Open machine in an external terminal application | P2 | In Progress | RES-04 | FR-TERM-10; implemented, automated tests pass in the cloud; desktop tests passed; owner check pending |
+| TERM-01 | Embedded SSH terminal for remote machines; local terminal for local machine | P2 | Completed 2026-11-28 | RES-04, FND-05 | FR-TERM-01/02/09/11; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| TERM-02 | Multiple sessions with tabs, optional splits, clear machine labeling | P2 | Completed 2026-11-28 | TERM-01 | FR-TERM-03/04/05; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| TERM-03 | Command history, copy/paste, reconnection | P2 | Completed 2026-11-28 | TERM-01 | FR-TERM-06/07/08; tests pass (cloud, desktop, server, tvpc); owner checked the app |
+| TERM-04 | Open machine in an external terminal application | P2 | Completed 2026-11-28 | RES-04 | FR-TERM-10; tests pass (cloud, desktop, server, tvpc); owner checked the app |
 
 ## PHASE-05: System management (proposed feature set, "investigate")
 

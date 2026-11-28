@@ -7,8 +7,8 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 | M-0 | Documentation foundation | Completed | 2026-11-28 |
 | M-1 | Architecture approved and project skeleton | Completed | 2026-11-28 |
 | M-2 | Live monitoring of all three machines | Completed | 2026-11-28 |
-| M-3 | Historical data | Not Started | |
-| M-4 | Integrated terminal | Not Started | |
+| M-3 | Historical data | Completed 2026-11-28 | Owner verified ("it all looks good") |
+| M-4 | Integrated terminal | Completed 2026-11-28 | Owner verified ("it all looks good") |
 | M-5 | System management | Not Started | |
 | M-6 | Alerts, polish, first complete release | Not Started | |
 | M-7 | Packaged and installable | Not Started | |

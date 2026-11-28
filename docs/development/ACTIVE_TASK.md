@@ -1,13 +1,9 @@
 # Active Task
 
-**PHASE-03 history and PHASE-04 terminal: implemented, verification pending** (owner: "go ahead with phase 3 and phase 4").
+**No task in progress.** PHASE-03 / M-3 history and PHASE-04 / M-4 terminal completed 2026-11-28 (tests on the developer desktop and against `server`/`tvpc`; owner checked the app: "it all looks good").
 
-- **Done:** code on main (commits fd15659 terminal, e5e8ecf history); 75 tests pass, 2 skipped in the cloud; headless screenshots of the Terminals and History tabs checked.
-- **Verified on the developer desktop:** 75 passed, 2 skipped; `pytest -m sshd` passed against `server` and `tvpc` (includes an embedded SSH terminal session); ruff clean. The venv now has PySide6 6.11.2 and pyside6-qtermwidget.
-- **Not yet verified:** the owner's look at the Terminals and History tabs.
-- **Files:** `src/ssh_panel/terminal/`, `src/ssh_panel/history/store.py`, `src/ssh_panel/ui/{chart,history_view,settings_dialog,terminal_page}.py`, `src/ssh_panel/config/settings.py`.
-- **Developer desktop:** owner's tray-icon note kept in `git stash` (`stash@{0}`), recorded on main as N-004. Do not use `gnome-screenshot` there, and do not launch the GUI or take screenshots there unless asked.
+- **Developer desktop:** venv has PySide6 6.11.2 and pyside6-qtermwidget. The owner's internet is slow: never put a timeout on pip installs there. Owner's tray-icon note kept in `git stash` (`stash@{0}`), recorded on main as N-004. Do not use `gnome-screenshot` there, and do not launch the GUI or take screenshots there unless asked.
 
 ## Exact next action
 
-Owner opens the Terminals and History tabs. On success mark HIST-01..04, TERM-01..04, M-3 and M-4 Completed.
+Owner's choice: PHASE-05 management or PHASE-06 alerts. Both feature sets need approval first; open questions Q-05, Q-07, Q-11 are in the inbox.

@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Monitoring works (M-2); history and terminals implemented, awaiting verification |
-| **Phase** | PHASE-03 history and PHASE-04 terminal implemented; verification pending |
-| **Latest milestone** | M-2 Live monitoring of all three machines (2026-11-28) |
+| **Status** | Monitoring, history and terminals work (M-2, M-3, M-4) |
+| **Phase** | PHASE-03 and PHASE-04 completed; PHASE-05 or PHASE-06 next (need approval) |
+| **Latest milestone** | M-3 Historical data and M-4 Integrated terminal (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
 ## Completed
@@ -30,8 +30,8 @@
 | Live dashboard, machine tabs, storage/network/process views, manage-machines dialog, host-key and passphrase prompts, SSH guide (MON-01..09) | Implemented; 57 automated tests pass in the cloud (local machine, in-process SSH server, local sshd); headless screenshots checked. Verified against `server` and `tvpc`; owner checked the live window ("everything looked good"). |
 | Config load/save/validation | Implemented; automated tests passed |
 | SSH connect (key, agent, passphrase), host-key unknown/changed handling, timeouts, reconnect | Implemented; automated tests passed (36 on the developer desktop, Python 3.12.3); real-sshd test passed against `server` and `tvpc`. |
-| Embedded terminals (local shell, `ssh` per machine), Terminals tab with tabs and split, copy/paste, reconnect, external terminal (TERM-01..04) | Implemented; tests pass in the cloud (local session and SSH to a local sshd); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner check pending. |
-| History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner check pending. |
+| Embedded terminals (local shell, `ssh` per machine), Terminals tab with tabs and split, copy/paste, reconnect, external terminal (TERM-01..04) | Implemented; tests pass in the cloud (local session and SSH to a local sshd); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
+| History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
 | Management, alerts | Not implemented (need approval) |
 
 ## Outstanding
@@ -41,8 +41,7 @@
 
 ## Upcoming priorities
 
-1. Verify PHASE-03 and PHASE-04 on the developer desktop (tests against `server` and `tvpc`) and have the owner check the Terminals and History tabs.
-2. Then owner's choice: PHASE-05 management or PHASE-06 alerts (both need feature approval).
+1. Owner's choice: PHASE-05 management or PHASE-06 alerts (both need feature approval).
 
 ## Major outstanding issues
 
