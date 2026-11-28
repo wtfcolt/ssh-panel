@@ -102,22 +102,22 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | In Progress | MON-08 | FR-PROC-03, FR-MGMT-07; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | In Progress | RES-06, Q-05 | FR-MGMT-01/02/07; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| MGMT-03 | Inspect recent system logs | P2 | In Progress | RES-06 | FR-MGMT-03; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | In Progress | FND-05 | FR-MGMT-05/06; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| MGMT-01 | Terminate processes with explicit action and confirmation | P2 | In Progress | MON-08 | FR-PROC-03, FR-MGMT-07; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| MGMT-02 | Inspect services; start/stop/restart with confirmation | P2 | In Progress | RES-06, Q-05 | FR-MGMT-01/02/07; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| MGMT-03 | Inspect recent system logs | P2 | In Progress | RES-06 | FR-MGMT-03; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| MGMT-04 | Execute custom commands; saved command shortcuts | P3 | In Progress | FND-05 | FR-MGMT-05/06; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
 
 ## PHASE-06: Alerts and polish (proposed feature set)
 
 | ID | Task | Pri | Status | Depends on | Requirements |
 |---|---|---|---|---|---|
-| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | In Progress | HIST-01 | FR-ALRT-01/02; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | In Progress | MON-05 | FR-ALRT-03/04; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| ALRT-03 | Dashboard customization | P3 | In Progress | MON-03 | FR-DASH-05; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| ALRT-04 | Error handling and connection diagnostics | P2 | In Progress | MON-05 | NFR-06; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-01 | Configurable thresholds and high-utilization alerts | P2 | In Progress | HIST-01 | FR-ALRT-01/02; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| ALRT-02 | Disconnect/reconnect notifications; desktop notifications | P2 | In Progress | MON-05 | FR-ALRT-03/04; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| ALRT-03 | Dashboard customization | P3 | In Progress | MON-03 | FR-DASH-05; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| ALRT-04 | Error handling and connection diagnostics | P2 | In Progress | MON-05 | NFR-06; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
 | ALRT-05 | Comprehensive testing pass against all three machines | P1 | In Progress | All above | Testing docs updated |
-| ALRT-06 | Config and layout backup/export | P3 | In Progress | Q-08 | FR-MACH-05; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
-| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | In Progress | MON-03 | UX-04; implemented, automated tests pass in the cloud; desktop and real-machine run pending |
+| ALRT-06 | Config and layout backup/export | P3 | In Progress | Q-08 | FR-MACH-05; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
+| ALRT-07 | System tray icon: minimize to tray, keep monitoring in the background, restore on click; pairs with desktop notifications (ALRT-02). Check desktop support first (some desktops, e.g. GNOME, show tray icons only with an extension; assumption, to verify) | P2 | In Progress | MON-03 | UX-04; implemented, automated tests pass in the cloud; desktop tests and read-only server/tvpc checks passed; owner check pending |
 
 ## PHASE-07: Packaging and distribution
 

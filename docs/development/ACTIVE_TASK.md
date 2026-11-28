@@ -10,4 +10,6 @@
 
 ## Exact next action
 
-Read the RES-06 results when the desktop session resumes, write `docs/research/RES-06-service-log-management.md`, adjust parsers if real output differs, run the desktop tests, then ask the owner to check the app.
+Owner opens the app and checks the new tabs, alerts, tray and Check connection. On success mark MGMT-01..04, ALRT-01..07, M-5 and M-6 Completed.
+
+Desktop verification done 2026-11-28: 118 passed, 3 skipped; sshd tests passed on `server` and `tvpc` (read-only); RES-06 written.
