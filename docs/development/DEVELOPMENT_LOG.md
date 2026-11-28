@@ -8,6 +8,7 @@ Chronological technical history. Newest first. Keep entries concise.
 - Window on X11 failed: Qt 6.5+ needs `libxcb-cursor0` for the xcb plugin. Added to README prerequisites. Offscreen run fine.
 - FND-05 marked Completed.
 - After the owner installed `libxcb-cursor0`, `ssh-panel` opened a 1100x700 window on X11 for 5 s with no plugin errors. One portal warning (app ID registration), harmless. M-1 marked Completed.
+- Incident: taking a window screenshot with `gnome-screenshot -w` crashed Cinnamon (fallback mode). Not caused by ssh-panel, which had already exited. Rule added to TEST_ENVIRONMENT.
 
 ## 2026-11-28: Host keys saved to ~/.ssh/known_hosts (Q-06)
 

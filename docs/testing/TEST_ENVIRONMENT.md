@@ -16,6 +16,9 @@ Observed 2026-11-28 (read-only): desktop Linux Mint 22.3 (Ubuntu noble base, Pyt
 
 ### Notes and constraints
 
+- **Do not take screenshots on the developer desktop with `gnome-screenshot`.** On 2026-11-28 `gnome-screenshot -w` crashed Cinnamon (core dump in `grab_window_screenshot`, libcinnamon.so) and dropped the session into fallback mode. Prefer asking the owner, or a read-only X tool such as `xwd`, and only when needed.
+- A launch without `libxcb-cursor0` makes Qt abort (core dump) because no platform plugin loads; this is expected Qt behaviour, fixed by installing the package.
+
 - `server` and `tvpc` are SSH aliases, presumably defined in the developer's `~/.ssh/config` on their desktop. Their real hostnames, users, ports, and keys are **not recorded** in the repository and should not be. ssh-panel's own machine configuration (FR-MACH-04) asks for hostname, port, user, and key path, so whether ssh-panel should read `~/.ssh/config` aliases directly is an open design point (part of RES-03).
 - These aliases work only on the developer's machine. Cloud or CI sessions cannot reach them; remote-machine testing there needs another target (for example a local `sshd` on 127.0.0.1 or a container), to be decided in Phase 1.
 - Monitoring is read-only by default. Management features (kill process, restart service) must not be exercised against `server` or `tvpc` without the owner's explicit go-ahead, since these are real machines.
