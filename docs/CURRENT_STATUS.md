@@ -38,7 +38,7 @@
 ## Outstanding
 
 - **Owner input:** Q-01 (confirm the three machines are enough), Q-09 (distribution, low priority), Q-10 (doc file names) in [`_notes_from_dev.md`](_notes_from_dev.md).
-- **Research:** RES-06 in progress (real-machine check of systemctl/journalctl output); RES-07/08 open; RES-09 deferred.
+- **Research:** RES-06 completed; RES-07/08 open; RES-09 deferred.
 
 ## Upcoming priorities
 

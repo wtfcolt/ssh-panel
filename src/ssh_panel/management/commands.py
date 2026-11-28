@@ -169,6 +169,8 @@ def parse_services(stdout: str) -> list[ServiceInfo] | str:
         if len(parts) < 4 or not parts[0].endswith(".service"):
             continue
         unit, load, active, sub = parts[:4]
+        if load == "not-found":
+            continue  # only referenced by another unit; nothing installed to manage
         desc = parts[4] if len(parts) > 4 else ""
         services[unit] = ServiceInfo(unit, load, active, sub, desc, file_state.get(unit, ""))
     # Installed services that are not loaded right now (for example disabled ones).
