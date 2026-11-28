@@ -7,7 +7,7 @@
 - **Completed:** RES-01..04; FND-01 (approved by owner 2026-11-28); FND-02, FND-03, FND-04; FND-05 implemented.
 - **Remaining:** verify FND-05 against `server` and `tvpc` on the developer desktop (cloud sessions cannot reach them).
 - **Files:** `pyproject.toml`, `src/ssh_panel/{app.py,config/,connections/,ui/}`, `tests/` (`sshserver.py` is the in-process SSH test server).
-- **Tests:** `.venv/bin/pytest`: 33 passed, 1 skipped (the optional real-sshd test). With a local OpenSSH sshd and `SSH_PANEL_TEST_HOST=testbox`, the real-sshd test passed. ruff check and format clean.
+- **Tests:** `.venv/bin/pytest`: 36 passed, 1 skipped (the optional real-sshd test). With a local OpenSSH sshd and `SSH_PANEL_TEST_HOST=testbox`, the real-sshd test passed. ruff check and format clean.
 - **Not verified:** real desktop display; `server`/`tvpc`; the owner's real `~/.ssh/config` with asyncssh.
 
 ## Exact next action

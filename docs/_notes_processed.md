@@ -57,6 +57,14 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 - **Docs updated:** `project/REQUIREMENTS.md` (UX-04, Proposed), `development/MASTER_ROADMAP.md` (ALRT-07).
 - **Conflicts / dependencies:** Fits Phase 6 with desktop notifications (ALRT-02). Running in the tray implies monitoring continues while the window is hidden, which relates to Q-04 (collect history only while the app runs?).
 - **Disposition:** Added to roadmap; awaiting approval (not authorized for implementation yet).
+
+## Q-06: System `ssh` or an SSH library; reading `~/.ssh/config`; where to save accepted host keys
+
+- **Processed:** 2026-11-28
+- **Original:** Inbox question from N-002 section 12 ("System ssh executable or a dedicated SSH library for terminals?"), extended after RES-03 with "may ssh-panel append newly accepted host keys to your `~/.ssh/known_hosts`?"
+- **Answer:** The architecture approval covered the library question (asyncssh for monitoring, system `ssh` for terminals, `~/.ssh/config` aliases supported). On the host-key question the owner chose "Your ~/.ssh/known_hosts" on a decision card.
+- **Docs updated:** TD-016, `connections/hostkeys.py`, architecture overview.
+- **Disposition:** Approved and implemented. Accepted keys are appended to `~/.ssh/known_hosts`, hashed like OpenSSH's `HashKnownHosts yes`.
 ---
 
 # Appendix: original note text (verbatim)

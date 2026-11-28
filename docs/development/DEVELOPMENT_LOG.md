@@ -2,6 +2,10 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-11-28: Host keys saved to ~/.ssh/known_hosts (Q-06)
+
+- Owner chose to share `~/.ssh/known_hosts` with their own ssh. `HostKeyStore` now appends accepted keys there, hashed (`|1|salt|hmac`); a test confirms `ssh-keygen -F` finds the entry. The unreleased ssh-panel-only known_hosts file was removed. 36 tests pass.
+
 ## 2026-11-28: Inbox note N-004 (system tray)
 
 - Found an uncommitted note in the developer's local inbox (tray icon). Recorded as N-004: UX-04 and ALRT-07, awaiting approval.

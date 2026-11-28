@@ -7,7 +7,7 @@ Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST
 | Package | What exists |
 |---|---|
 | `ssh_panel.config` | `Machine` model (local or ssh; alias or explicit host/port/user/key path), validation, refusal of secret fields, JSON store with atomic writes (0600), XDG paths |
-| `ssh_panel.connections` | `SSHConnection` (asyncssh; key/agent auth only, passphrase in memory only, typed errors, command timeouts, connection-lost detection), `HostKeyStore` (known_hosts checking, unknown vs changed key, accept writes to ssh-panel's own file), `Backoff`, `keep_connected()` reconnect loop |
+| `ssh_panel.connections` | `SSHConnection` (asyncssh; key/agent auth only, passphrase in memory only, typed errors, command timeouts, connection-lost detection), `HostKeyStore` (known_hosts checking, unknown vs changed key, accepted keys appended, hashed, to `~/.ssh/known_hosts`), `Backoff`, `keep_connected()` reconnect loop |
 | `ssh_panel.ui` | Dark Fusion theme; placeholder main window listing configured machines |
 | `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
 

@@ -29,7 +29,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 
 1. Verify FND-05 on the developer desktop against `server` and `tvpc` (`SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd`), which completes M-1.
 2. PHASE-02 Monitoring: MON-01 local collector, MON-02 SSH collector, worker thread (TD-015), MON-03 dashboard.
-3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-06 known_hosts, Q-01 distros).
+3. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
 
 ---
 
@@ -64,7 +64,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | FND-01 | Architecture proposal: components (NFR-05), collector interface allowing a future agent (FR-MON-03), threading/async model for per-machine isolation (FR-MON-04), config and data locations | P1 | Completed 2026-11-28 | RES-01..04 | `architecture/OVERVIEW.md` and ADR 0001; owner approved 2026-11-28 |
 | FND-02 | Python project setup: layout (`src/`, `tests/`), dependency management, `.gitignore`, lint/format, run instructions | P1 | Completed 2026-11-28 | FND-01 | `pyproject.toml`, `src/` layout, ruff, `.gitignore`; dark window verified headless (test + screenshot); run steps in README |
 | FND-03 | Configuration storage: machine configs (FR-MACH-04), app settings, no passwords (FR-SSH-01) | P1 | Completed 2026-11-28 | FND-01 | JSON store with validation and secret refusal; 14 tests pass |
-| FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Completed 2026-11-28 | FND-02 | pytest suite (34 tests, offscreen GUI, in-process SSH server, optional real-sshd test); `docs/testing/` updated |
+| FND-04 | Testing setup: framework, structure, SSH test target for environments without `server`/`tvpc` | P1 | Completed 2026-11-28 | FND-02 | pytest suite (37 tests, offscreen GUI, in-process SSH server, optional real-sshd test); `docs/testing/` updated |
 | FND-05 | Connection management core: key/agent auth, passphrase keys, host fingerprint verification, reconnection with backoff | P1 | In Progress | FND-01, RES-03 | Implemented; mismatch refusal, reconnect, agent, passphrase, timeouts verified by tests and against a local OpenSSH sshd. **Not yet verified against `server` and `tvpc`** (unreachable from the cloud) |
 
 ## PHASE-02: Monitoring

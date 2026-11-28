@@ -103,12 +103,6 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 - **Why it matters:** Supporting other init systems multiplies work. Also, start/stop/restart usually needs root, and the app never elevates automatically, so how should privileged actions work (for example, an explicit `sudo` prompt you approve each time, or only what your SSH user may do)?
 - **Suggestion:** systemd only at first, if all three machines use it (see Q-01).
 
-### Q-06: System `ssh` executable or a dedicated SSH library for terminals (and monitoring)? **NEEDS MY INPUT** (after RES-03)
-- **Why it matters:** Using system `ssh` reuses your `~/.ssh/config` (including the `server` and `tvpc` aliases), agent, and known_hosts for free. A Python library gives more control inside the app but needs its own config and host-key handling. Also decides whether machines can be added by alias instead of hostname/user/key.
-- **Suggestion:** Wait for RES-03; leaning toward system `ssh` for terminals. Do you want ssh-panel to read your existing `~/.ssh/config`?
-- **Research update ([RES-03](research/RES-03-ssh-approach.md), 2026-11-28):** Recommend both: the asyncssh library for monitoring (persistent connection, 14 ms per poll) and system `ssh` inside the embedded terminal. Both read your `~/.ssh/config`, so machines can be added as `server` and `tvpc`. Also needed: may ssh-panel append newly accepted host keys to your `~/.ssh/known_hosts` (recommended, so the terminal and monitoring agree), or should it keep its own file?
-- **Current default (FND-05, 2026-11-28):** ssh-panel reads `~/.ssh/known_hosts` but writes keys you accept only to its own `~/.config/ssh-panel/known_hosts`, so it never edits your `~/.ssh`. Easy to switch if you say yes.
-
 ### Q-07: Alerts: desktop notifications only at first, or other providers too? **NEEDS MY INPUT**
 - **Suggestion:** Desktop notifications only for the first release; list any others you want later (email, phone push, chat).
 

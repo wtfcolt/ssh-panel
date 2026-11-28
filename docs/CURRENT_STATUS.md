@@ -19,7 +19,7 @@
 - FND-01 architecture, **approved by the owner 2026-11-28**: [`architecture/OVERVIEW.md`](architecture/OVERVIEW.md), [ADR 0001](architecture/decisions/0001-core-stack-and-architecture.md), TD-007, TD-012..018.
 - FND-02 project setup: `pyproject.toml`, `src/ssh_panel/`, ruff, `.gitignore`; dark window (verified headless).
 - FND-03 configuration: machines in `~/.config/ssh-panel/machines.json`, validated, secrets refused.
-- FND-04 tests: pytest, 33 pass + 1 optional real-sshd test (also passed against a local OpenSSH server).
+- FND-04 tests: pytest, 36 pass + 1 optional real-sshd test (also passed against a local OpenSSH server).
 - FND-05 connection core (implemented and tested; real-machine check outstanding).
 
 ## Implementation state (precise)
@@ -34,7 +34,7 @@
 ## Outstanding
 
 - **Developer-desktop check:** `SSH_PANEL_TEST_HOST=server .venv/bin/pytest -m sshd` and the same with `tvpc`. This completes FND-05 and M-1.
-- **Owner input:** Q-11 (license), Q-06 (may ssh-panel write to `~/.ssh/known_hosts`; currently it writes only to its own file), Q-01 (distros), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
+- **Owner input:** Q-11 (license), Q-01 (confirm the three machines are enough), and the older Q-03..Q-10 in [`_notes_from_dev.md`](_notes_from_dev.md).
 - **Research not started:** RES-05..RES-09.
 
 ## Upcoming priorities

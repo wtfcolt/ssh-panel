@@ -39,7 +39,7 @@ def env(tmp_path, client_key):
     key_path = write_key(tmp_path / "id_test", client_key)
     openssh_kh = tmp_path / "openssh_known_hosts"
     openssh_kh.touch()
-    store = HostKeyStore(app_file=tmp_path / "app" / "known_hosts", openssh_files=[openssh_kh])
+    store = HostKeyStore(trusted_files=[openssh_kh], write_file=openssh_kh)
     empty_config = tmp_path / "ssh_config"
     empty_config.touch()
     return {
@@ -99,9 +99,12 @@ def test_unknown_host_is_refused_then_accepted(env, client_key):
             assert err.key_type == "ssh-ed25519"
             assert conn.state is ConnectionState.FAILED
             # Nothing was written before the user accepted.
-            assert not env["store"].app_file.exists()
+            assert env["openssh_kh"].read_text() == ""
             conn.accept_host_key(err)
-            assert env["openssh_kh"].read_text() == ""  # user's OpenSSH file untouched
+            entry = env["openssh_kh"].read_text()
+            assert entry.startswith("|1|")  # hashed like HashKnownHosts yes
+            assert "127.0.0.1" not in entry
+            assert len(entry.splitlines()) == 1
             await conn.connect()
             assert conn.connected
             await conn.close()
@@ -319,7 +322,7 @@ def test_real_sshd(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(REAL_HOME))
     if REAL_ENV.get("SSH_AUTH_SOCK"):
         monkeypatch.setenv("SSH_AUTH_SOCK", REAL_ENV["SSH_AUTH_SOCK"])
-    store = HostKeyStore(app_file=tmp_path / "known_hosts")  # never writes to ~/.ssh
+    store = HostKeyStore(write_file=tmp_path / "known_hosts")  # test never writes to ~/.ssh
 
     async def main():
         conn = SSHConnection(Machine(name="real", host=os.environ["SSH_PANEL_TEST_HOST"]), store)

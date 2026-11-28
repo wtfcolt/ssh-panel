@@ -32,8 +32,3 @@ class AppPaths:
     @property
     def machines_file(self) -> Path:
         return self.config_dir / "machines.json"
-
-    @property
-    def known_hosts_file(self) -> Path:
-        """Host keys the user accepted inside ssh-panel (see TD-016 / inbox Q-06)."""
-        return self.config_dir / "known_hosts"
