@@ -35,7 +35,7 @@
 | End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; tests pass in the cloud and on the developer desktop; read-only services/logs/connection check passed on `server` and `tvpc`. Owner checked the app ("looks good"). |
 | Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud and on the developer desktop. Owner checked the app ("looks good"). |
 | Single-click Overview navigation, 15- and 30-minute history, and streaming Commands output | Implemented and verified with automated Qt, local command, and in-process SSH tests. |
-| Remote Files tab (SFTP browse, upload, download) | Implemented and verified with an in-process SFTP server. Manual verification on `server` and `tvpc` is pending. |
+| Remote Files tab (SFTP) | Local and remote panes, drag-and-drop, double-click copies, and a per-machine transfer queue verified with Qt and an in-process SFTP server. |
 
 ## Outstanding
 
@@ -44,7 +44,7 @@
 
 ## Upcoming priorities
 
-1. Verify the new Files tab on the owner's configured remote machines.
+1. Verify the split Files tab on the owner's configured remote machines.
 
 ## Major outstanding issues
 
@@ -52,6 +52,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-12-10 — Added two-pane SFTP browsing and queued transfers. The owner reported that their checks of the previous update looked fine.
 - 2026-12-10 — Implemented the four developer notes and archived them as N-005 to N-008.
 - 2026-11-28: Phase 7 packaging: `scripts/install.sh`, menu entry, `ssh-panel-update`; version 0.1.0 installed on the desktop.
 - 2026-11-28: Phase 5 management (MGMT-01..04) and Phase 6 alerts and polish (ALRT-01..07) implemented; GPL-3.0 license.

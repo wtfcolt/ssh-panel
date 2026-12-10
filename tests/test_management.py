@@ -6,7 +6,6 @@ import shlex
 import subprocess
 import threading
 import time
-from functools import partial
 
 import pytest
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -18,7 +17,6 @@ from ssh_panel.config.settings import AppSettings, SettingsStore
 from ssh_panel.connections import Backoff
 from ssh_panel.connections.ssh import CommandResult
 from ssh_panel.management import commands as c
-from ssh_panel.management import files
 from ssh_panel.management.service import ManagementService
 from ssh_panel.monitoring.service import MonitorService
 from ssh_panel.terminal.commands import session_command
@@ -336,46 +334,131 @@ def test_custom_command_over_ssh(qapp, remote_service, tmp_path):
     assert pump(qapp, lambda: len(snaps) >= n + 2)
 
 
-def test_sftp_files_tab_round_trip(qapp, remote_service, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QFileDialog
+def test_sftp_files_tab_round_trip(qapp, remote_service, isolated_home):
+    from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+    from PySide6.QtGui import QDragEnterEvent, QDropEvent
 
     from ssh_panel.ui.files_view import FilesView
 
     service, _, _, remote = remote_service
     (remote / "data").mkdir()
-    source = tmp_path / "example file.bin"
+    (isolated_home / "out").mkdir()
     contents = bytes(range(256)) * 4096
-    source.write_bytes(contents)
-    target = tmp_path / "download.bin"
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(source), ""))
-    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_, **__: (str(target), ""))
+    first = isolated_home / "example file.bin"
+    first.write_bytes(contents)
+    second = isolated_home / "second.bin"
+    second.write_bytes(b"second")
+
     view = FilesView("srv", service)
     view.set_online(True)
+    view.resize(900, 600)
     view.show()
     try:
-        assert pump(qapp, lambda: view.entries.topLevelItemCount() == 1)
-        view.entries.itemActivated.emit(view.entries.topLevelItem(0), 0)
-        assert pump(qapp, lambda: view.directory == "/data")
-        view.upload_button.click()
-        assert pump(qapp, lambda: view.entries.topLevelItemCount() == 1)
-        assert "Uploaded" in view.status.text()
-        assert (remote / "data" / source.name).read_bytes() == contents
-        view.entries.setCurrentItem(view.entries.topLevelItem(0))
-        view.download_button.click()
-        assert pump(qapp, lambda: "Downloaded" in view.status.text())
-        assert target.read_bytes() == contents
-        target.write_bytes(b"keep me")
-        view.download_button.click()
-        assert pump(qapp, lambda: "already exists" in view.status.text())
-        assert target.read_bytes() == b"keep me"
+        assert pump(qapp, lambda: view.remote_tree.topLevelItemCount() == 1)
+        assert view.local_directory == isolated_home
 
-        replies = []
-        service.sftp_done.connect(lambda *args: replies.append(args))
-        rid = service.run_sftp("srv", partial(files.upload, source=source, directory="/data"))
-        assert pump(qapp, lambda: replies)
-        assert replies[0][:2] == (rid, "srv")
-        assert "already exists" in replies[0][2]
-        assert list((remote / "data").iterdir()) == [remote / "data" / source.name]
+        remote_folder = view.remote_tree.topLevelItem(0)
+        view.remote_tree.itemDoubleClicked.emit(remote_folder, 0)
+        assert pump(qapp, lambda: view.remote_directory == "/data")
+        view.remote_up.click()
+        assert pump(qapp, lambda: view.remote_directory == "/")
+
+        view.queue.pause_button.click()
+        mime = QMimeData()
+        mime.setUrls([QUrl.fromLocalFile(str(path)) for path in (first, second)])
+        destination = view.remote_tree.visualItemRect(view.remote_tree.topLevelItem(0)).center()
+        upload_enter = QDragEnterEvent(
+            destination, Qt.DropAction.CopyAction, mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        qapp.sendEvent(view.remote_tree.viewport(), upload_enter)
+        assert upload_enter.isAccepted()
+        upload = QDropEvent(
+            QPointF(destination), Qt.DropAction.CopyAction, mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        qapp.sendEvent(view.remote_tree.viewport(), upload)
+        assert upload.isAccepted()
+        queue = view.queue.tree
+        assert queue.topLevelItemCount() == 2
+        assert all(queue.topLevelItem(i).text(3) == "Queued" for i in range(2))
+        assert not list((remote / "data").iterdir())
+        view.queue.pause_button.click()
+        assert queue.topLevelItem(0).text(3) == "Transferring…"
+        assert queue.topLevelItem(1).text(3) == "Queued"
+        assert pump(qapp, lambda: queue.topLevelItem(1).text(3) == "Completed")
+        assert queue.topLevelItem(0).text(3) == "Completed"
+        assert (remote / "data" / first.name).read_bytes() == contents
+        assert (remote / "data" / second.name).read_bytes() == b"second"
+
+        assert pump(qapp, lambda: view._remote_ready)
+        view.remote_tree.itemDoubleClicked.emit(view.remote_tree.topLevelItem(0), 0)
+        assert pump(qapp, lambda: view.remote_tree.topLevelItemCount() == 2)
+        remote_file = view.remote_tree.topLevelItem(0)
+        view.remote_tree.setCurrentItem(remote_file)
+        assert pump(qapp, lambda: view.local_model.index(str(isolated_home / "out")).isValid())
+        folder = view.local_model.index(str(isolated_home / "out"))
+        local_drop_point = view.local_tree.visualRect(folder).center()
+
+        class RemoteDrop(QDropEvent):
+            def source(self):
+                return view.remote_tree
+
+        class RemoteEnter(QDragEnterEvent):
+            def source(self):
+                return view.remote_tree
+
+        remote_mime = view.remote_tree.file_mime_data()
+        download_enter = RemoteEnter(
+            local_drop_point, Qt.DropAction.CopyAction, remote_mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        qapp.sendEvent(view.local_tree.viewport(), download_enter)
+        assert download_enter.isAccepted()
+        download = RemoteDrop(
+            QPointF(local_drop_point), Qt.DropAction.CopyAction, remote_mime,
+            Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+        )
+        qapp.sendEvent(view.local_tree.viewport(), download)
+        assert download.isAccepted()
+        target = isolated_home / "out" / first.name
+        assert pump(qapp, lambda: queue.topLevelItem(2).text(3) == "Completed")
+        assert target.read_bytes() == contents
+
+        view.local_tree.doubleClicked.emit(folder)
+        assert view.local_directory == target.parent
+        view.remote_tree.itemDoubleClicked.emit(remote_file, 0)
+        assert pump(qapp, lambda: "already exists" in queue.topLevelItem(3).text(3))
+        assert target.read_bytes() == contents
+
+        view.remote_tree.itemDoubleClicked.emit(view.remote_tree.topLevelItem(1), 0)
+        assert pump(qapp, lambda: queue.topLevelItem(4).text(3) == "Completed")
+        assert (target.parent / second.name).read_bytes() == b"second"
+        view.local_up.click()
+        assert view.local_directory == isolated_home
+
+        # A local file double-click copies to the directory currently open on the right.
+        third = isolated_home / "third"
+        third.write_bytes(b"third")
+        assert pump(qapp, lambda: view.local_model.index(str(third)).isValid())
+        view.local_tree.doubleClicked.emit(view.local_model.index(str(third)))
+        assert pump(qapp, lambda: queue.topLevelItem(5).text(3) == "Completed")
+        assert (remote / "data" / third.name).read_bytes() == b"third"
+
+        view.queue.clear_button.click()
+        assert queue.topLevelItemCount() == 0
+
+        assert pump(qapp, lambda: view._remote_ready)
+        fourth = isolated_home / "fourth"
+        fourth.touch()
+        assert pump(qapp, lambda: view.local_model.index(str(fourth)).isValid())
+        view.queue.pause_button.click()
+        view.local_tree.doubleClicked.emit(view.local_model.index(str(fourth)))
+        queue.setCurrentItem(queue.topLevelItem(0))
+        view.queue.remove_button.click()
+        assert queue.topLevelItemCount() == 0
+        view.queue.pause_button.click()
+        assert not (remote / "data" / fourth.name).exists()
     finally:
         view.close()
 

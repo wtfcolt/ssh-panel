@@ -2,6 +2,11 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-12-10 — Two-pane Files tab
+
+- The local file model and the remote directory listing sit side by side. Each pane has a parent-directory button. Dropping files onto a folder uses that folder as the destination. Double-clicking a file uses the directory open in the opposite pane.
+- Each machine runs one queued transfer at a time. The queue captures the source and destination when a file is added, so navigating during a transfer does not change the pending work. The Qt integration test uses an in-process SFTP server and verifies both directions and no-overwrite behavior.
+
 ## 2026-12-10 — Developer notes N-005 to N-008
 
 - Commands now stream combined output with the existing display limit and preserve output when a command fails or times out.

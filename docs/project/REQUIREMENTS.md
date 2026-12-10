@@ -101,6 +101,7 @@ The notes say "Investigate adding" for this whole section.
 | FR-MGMT-07 | Management operations require explicit user interaction and confirmation for potentially destructive actions. | Confirmed (applies whenever management exists) |
 | FR-MGMT-08 | Display stdout and stderr in the Commands pane as output arrives from a running command. | Confirmed |
 | FR-MGMT-09 | Browse remote directories and upload and download files over SFTP as the configured SSH user. | Confirmed |
+| FR-MGMT-10 | Show local and remote directories side by side with parent navigation. Queue file copies between panes by dragging or double-clicking. | Confirmed |
 
 ### Historical monitoring and alerts (FR-HIST, FR-ALRT), to investigate
 

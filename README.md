@@ -42,7 +42,7 @@ Click an **Overview** card to open that machine's tab. **History** has graph ran
 
 Management is in each machine's tab: **End process…** on the Processes tab, and the **Services**, **Logs** and **Commands** tabs. Everything runs as your SSH user and asks before changing anything. When an action needs root, ssh-panel offers to open `sudo …` in a terminal, where you type your password into sudo; it never sees or stores it. **Check connection** runs a read-only, step-by-step test of a machine.
 
-The **Commands** pane shows output as it arrives. On a remote machine, **Files** browses directories and uploads or downloads individual files using the existing SSH connection. The server needs its SFTP subsystem enabled. Transfers preserve existing files at the destination.
+The **Commands** pane shows output as it arrives. On a remote machine, **Files** shows local folders on the left and remote folders on the right. Use **..** to go up a directory and double-click folders to open them. Double-click a file to copy it to the directory open on the other side, or select several files and drag them to the opposite pane or onto a destination folder. The queue runs one transfer at a time per machine. You can pause the queue or remove waiting files. The server needs its SFTP subsystem enabled. Transfers preserve existing files at the destination.
 
 Alerts (CPU above 90 % for 5 minutes, memory or any disk above 90 %, offline for over 60 s) appear as desktop notifications and on the overview cards; change them in Settings. Closing the window keeps ssh-panel monitoring in the system tray; use **Quit** to exit. **Machines → Export/Import backup** saves or restores machines and settings (never secrets).
 

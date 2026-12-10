@@ -1,6 +1,6 @@
 # Active Task
 
-**No implementation task in progress.** The four December developer notes were implemented and passed automated checks. The Files tab is in `ui/files_view.py` with transfers in `management/files.py`. Command streaming is wired through `monitoring/service.py` to `ui/management_view.py`.
+**No implementation task in progress.** The two-pane Files view is in `ui/files_view.py` and the per-machine queue is in `ui/transfer_queue.py`. Both passed Qt and in-process SFTP checks.
 
 PHASE-07 / M-7 packaging completed 2026-11-28. The owner verified the installed menu entry and updater on the developer desktop.
 
@@ -9,4 +9,4 @@ PHASE-07 / M-7 packaging completed 2026-11-28. The owner verified the installed 
 
 ## Exact next action
 
-Manual verification can start by opening the Files tab for `server` and `tvpc` and checking directory listings. Upload or download test files only as authorized. Open inbox decisions are Q-01 and Q-10.
+Manual verification can start by opening the split Files tab for `server` and `tvpc` and checking directory listings in both panes. Open inbox decisions are Q-01 and Q-10.

@@ -134,6 +134,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | HIST-05 | Add 15- and 30-minute history ranges | Completed 2026-12-10 (Qt and SQLite history test) | HIST-02 | FR-HIST-07 |
 | MGMT-05 | Stream custom command output in the Commands pane | Completed 2026-12-10 (local and in-process SSH tests) | MGMT-04 | FR-MGMT-08 |
 | MGMT-06 | Browse and transfer individual files over SFTP | Completed 2026-12-10 (in-process SFTP round trip) | FND-05, remote SFTP subsystem | FR-MGMT-09 |
+| MGMT-07 | Add a two-pane file browser, parent buttons, drag-and-drop, double-click transfers, and a queue | Completed 2026-12-10 (Qt and in-process SFTP tests) | MGMT-06 | FR-MGMT-10 |
 
 ## Future / deferred
 
