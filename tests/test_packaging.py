@@ -35,4 +35,4 @@ def test_desktop_entry_and_icon():
 def test_version_has_one_source():
     text = (ROOT / "pyproject.toml").read_text()
     assert 'dynamic = ["version"]' in text and 'attr = "ssh_panel.__version__"' in text
-    assert ssh_panel.__version__ == "0.1.0"
+    assert f"## {ssh_panel.__version__} " in (ROOT / "docs/development/CHANGELOG.md").read_text()

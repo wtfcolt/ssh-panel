@@ -11,7 +11,7 @@ Do not declare a milestone complete until its criteria are verified. Tasks are i
 | M-4 | Integrated terminal | Completed 2026-11-28 | Owner verified ("it all looks good") |
 | M-5 | System management | Completed 2026-11-28 | Owner verified ("looks good") |
 | M-6 | Alerts, polish, first complete release | Completed 2026-11-28 | Owner verified ("looks good") |
-| M-7 | Packaged and installable | Not Started | |
+| M-7 | Packaged and installable | Completed 2026-11-28 | Owner verified ("it looks good") |
 
 ## M-0: Documentation foundation
 

@@ -2,7 +2,10 @@
 
 **No implementation task in progress.** The four December developer notes were implemented and passed automated checks. The Files tab is in `ui/files_view.py` with transfers in `management/files.py`. Command streaming is wired through `monitoring/service.py` to `ui/management_view.py`.
 
-- **Standing rules:** tests against `server`/`tvpc` stay read-only (owner decision 2026-11-28). Developer desktop has slow internet: never put a timeout on pip there. Tray-icon note in `stash@{0}` (now implemented as ALRT-07; the owner may drop the stash). No `gnome-screenshot`, no GUI launches or screenshots there unless asked.
+PHASE-07 / M-7 packaging completed 2026-11-28. The owner verified the installed menu entry and updater on the developer desktop.
+
+- **Standing rules:** tests on `server`/`tvpc` read-only; never put a timeout on pip on the desktop (slow internet); tray note still in `stash@{0}` (feature implemented as ALRT-07, safe to drop when the owner agrees); no GUI launches or screenshots on the desktop unless asked.
+- **Desktop state:** checkout at main, ssh-panel 0.1.0 installed for the user in `~/.local/share/ssh-panel/venv`.
 
 ## Exact next action
 
