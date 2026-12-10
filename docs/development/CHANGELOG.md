@@ -2,7 +2,7 @@
 
 User-oriented record of meaningful changes. Organized by milestone/version once releases exist.
 
-## Unreleased
+## 0.1.2 — 2026-12-10
 
 - Files now shows local and remote directories side by side. Drag files across, double-click a file to copy it to the other pane, or use **..** to go up. The transfer queue shows each file's status and supports pausing and removing waiting files.
 

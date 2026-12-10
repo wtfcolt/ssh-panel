@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Version 0.1.1 adds live command output, Overview navigation, shorter history ranges, and SFTP. Version 0.1.0 was verified on the developer desktop. |
+| **Status** | Version 0.1.2 adds two-pane SFTP browsing and queued transfers. The owner verified version 0.1.1 on the developer desktop. |
 | **Phase** | PHASE-00..07 completed; no phase in progress |
 | **Latest milestone** | M-7 Packaged and installable (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
