@@ -98,3 +98,4 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 ---
 
 <!-- New notes go below this line. -->
+- when we run a 'command', have it actually update the bottom text area as it runs, not just when it finishes
