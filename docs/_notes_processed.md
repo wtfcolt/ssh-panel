@@ -6,6 +6,19 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 
 ---
 
+## N-005 to N-008 — Command output, Overview navigation, SFTP, and history ranges
+
+- **Processed** 2026-12-10
+- **Original requests**
+  - N-005 — “when we run a 'command', have it actually update the bottom text area as it runs, not just when it finishes”
+  - N-006 — “clicking on a computer in the overview screen should take you to that computers main tab”
+  - N-007 — “lets add an ftp/file transfer to the app. ftp over ssh.”
+  - N-008 — “lets add more monitor/history timeframes to select. lets add 30m and 15m”
+- **Disposition** Approved in the development session and implemented. The Files tab uses SFTP on the same authenticated SSH connection and requires the server's SFTP subsystem. The 15- and 30-minute ranges use existing history data.
+- **Docs updated** [Requirements](project/REQUIREMENTS.md), [Scope](project/SCOPE.md), [Architecture](architecture/OVERVIEW.md), [Roadmap](development/MASTER_ROADMAP.md), [Status](CURRENT_STATUS.md), [Active task](development/ACTIVE_TASK.md), [Changelog](development/CHANGELOG.md), [Development log](development/DEVELOPMENT_LOG.md), and [README](../README.md).
+
+---
+
 ## N-001: General software development repository, initial setup
 
 - **Processed:** 2026-11-28

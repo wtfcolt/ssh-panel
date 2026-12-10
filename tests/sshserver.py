@@ -8,6 +8,7 @@ command (e.g. ``sh -s`` with a script on stdin) runs for real on the test machin
 from __future__ import annotations
 
 import asyncio
+import codecs
 import contextlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,10 +40,19 @@ async def _handle(process: asyncssh.SSHServerProcess) -> None:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
-        out, err = await proc.communicate(stdin.encode())
-        process.stdout.write(out.decode(errors="replace"))
-        process.stderr.write(err.decode(errors="replace"))
-        process.exit(proc.returncode or 0)
+        async def forward(reader, writer):
+            decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+            while chunk := await reader.read(8192):
+                writer.write(decoder.decode(chunk))
+                await writer.drain()
+            writer.write(decoder.decode(b"", final=True))
+
+        proc.stdin.write(stdin.encode())
+        proc.stdin.close()
+        await asyncio.gather(
+            forward(proc.stdout, process.stdout), forward(proc.stderr, process.stderr)
+        )
+        process.exit(await proc.wait())
 
 
 @dataclass
@@ -59,7 +69,9 @@ class TestServer:
 
 
 @contextlib.asynccontextmanager
-async def ssh_server(tmp: Path, authorized: list[asyncssh.SSHKey], host_key=None, port: int = 0):
+async def ssh_server(
+    tmp: Path, authorized: list[asyncssh.SSHKey], host_key=None, port: int = 0, *, sftp_root=None
+):
     host_key = host_key or asyncssh.generate_private_key("ssh-ed25519")
     auth_file = tmp / f"authorized_keys_{id(authorized)}"
     auth_file.write_text("".join(k.export_public_key().decode() for k in authorized))
@@ -70,6 +82,9 @@ async def ssh_server(tmp: Path, authorized: list[asyncssh.SSHKey], host_key=None
         server_host_keys=[host_key],
         authorized_client_keys=str(auth_file),
         process_factory=_handle,
+        sftp_factory=(
+            (lambda chan: asyncssh.SFTPServer(chan, chroot=sftp_root)) if sftp_root else None
+        ),
         password_auth=False,
         kbdint_auth=False,
         acceptor=connections.append,

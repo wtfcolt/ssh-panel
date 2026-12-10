@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 
 from PySide6.QtCore import QSortFilterProxyModel, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QStandardItem, QStandardItemModel
+from PySide6.QtGui import QColor, QFont, QStandardItem, QStandardItemModel, QTextCursor
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -376,6 +376,8 @@ class CommandsView(_Section):
 
     def __init__(self, machine_id, machine_name, management, parent=None) -> None:
         super().__init__(machine_id, machine_name, management, parent)
+        if management is not None:
+            management.output.connect(self._on_output)
         self.saved: list[dict] = []
         self.saved_list = QListWidget()
         self.saved_list.itemClicked.connect(self._load_saved)
@@ -460,7 +462,7 @@ class CommandsView(_Section):
 
     def run(self) -> None:
         cmd = self.command.toPlainText().strip()
-        if not cmd or self.management is None:
+        if not cmd or not self.run_button.isEnabled():
             return
         if not confirm(
             self,
@@ -472,7 +474,18 @@ class CommandsView(_Section):
         self.output.setPlainText(f"$ {cmd}\n")
         self.info.setText("Running…")
         self.run_button.setEnabled(False)
-        self._track(self.management.run_custom(self.machine_id, cmd), cmd)
+        self._track(self.management.run_custom(self.machine_id, cmd, stream=True), cmd)
+
+    def _on_output(self, request_id: int, machine_id: str, text: str) -> None:
+        if machine_id != self.machine_id or request_id not in self._requests:
+            return
+        scroll = self.output.verticalScrollBar()
+        follow = scroll.value() == scroll.maximum()
+        cursor = self.output.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        cursor.insertText(text)
+        if follow:
+            scroll.setValue(scroll.maximum())
 
     def run_in_terminal(self) -> None:
         cmd = self.command.toPlainText().strip()
@@ -484,11 +497,9 @@ class CommandsView(_Section):
         if isinstance(payload, str):
             self.info.setText(payload)
             return
-        text = payload.stdout + (("\n" + payload.stderr) if payload.stderr else "")
-        if len(text) > c.MAX_OUTPUT:
-            text = text[: c.MAX_OUTPUT] + f"\n… output cut at {c.MAX_OUTPUT:,} characters"
-        self.output.setPlainText(f"$ {cmd}\n{text}")
         status = f"Finished with exit status {payload.exit_status}."
-        if "sudo" in cmd and ("terminal is required" in text or "password is required" in text):
-            status += " sudo needs a terminal for the password: use Run in terminal."
+        if "sudo" in cmd:
+            output = self.output.toPlainText()[len(cmd) + 3 :]
+            if "terminal is required" in output or "password is required" in output:
+                status += " sudo needs a terminal for the password: use Run in terminal."
         self.info.setText(status)

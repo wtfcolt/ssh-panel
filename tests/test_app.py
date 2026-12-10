@@ -1,6 +1,8 @@
 import json
 import time
 
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from ssh_panel.app import build_window
@@ -50,7 +52,8 @@ def test_window_shows_live_local_machine(tmp_path):
         assert view.disks.rowCount() >= 1
         assert view.info_labels["Kernel"].text() != "–"
         # Processes load only when their tab is shown.
-        window.tabs.setCurrentWidget(view)
+        QTest.mouseClick(card.title, Qt.MouseButton.LeftButton)
+        assert window.tabs.currentWidget() is view
         view.sections.setCurrentWidget(view.processes)
         assert pump(app, lambda: view.processes.model.rowCount() > 0)
     finally:
@@ -117,6 +120,10 @@ def test_history_tab_charts_recorded_samples(tmp_path):
         view = window.views["local"]
         window.tabs.setCurrentWidget(view)
         view.sections.setCurrentWidget(view.history)
+        assert view.history.window_s == 3600
+        for seconds in (1800, 900):
+            view.history.range.setCurrentIndex(view.history.range.findData(seconds))
+            assert view.history.window_s == seconds
         # Live polls are recorded, then the visible History tab charts them.
         assert pump(app, lambda: window.states["local"].snapshot is not None)
         assert pump(

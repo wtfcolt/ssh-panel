@@ -28,6 +28,7 @@ from ssh_panel.management import commands as mc
 from ssh_panel.monitoring.models import Health, ProcessInfo
 from ssh_panel.ui import format as fmt
 from ssh_panel.ui.dashboard import ACTION_LABELS
+from ssh_panel.ui.files_view import FilesView
 from ssh_panel.ui.history_view import HistoryView
 from ssh_panel.ui.management_view import (
     CommandsView,
@@ -185,7 +186,7 @@ class MachineView(QWidget):
     terminal_script_requested = Signal(str, str, str)
     diagnose_requested = Signal(str)
 
-    def __init__(self, state: MachineState, parent=None, management=None) -> None:
+    def __init__(self, state: MachineState, parent=None, management=None, monitor=None) -> None:
         super().__init__(parent)
         self.machine_id = state.machine.id
         self.machine_name = state.machine.name
@@ -277,6 +278,10 @@ class MachineView(QWidget):
         self.sections.addTab(self.services, "Services")
         self.sections.addTab(self.logs, "Logs")
         self.sections.addTab(self.commands, "Commands")
+        self.files = None
+        if monitor is not None and state.machine.kind is MachineKind.SSH:
+            self.files = FilesView(self.machine_id, monitor)
+            self.sections.addTab(self.files, "Files")
         self.sections.currentChanged.connect(lambda _i: self._section_shown())
 
         layout = QVBoxLayout(self)
@@ -360,6 +365,8 @@ class MachineView(QWidget):
         self.processes.set_processes(procs)
 
     def update_state(self, state: MachineState) -> None:
+        if self.files is not None:
+            self.files.set_online(state.online)
         m = state.machine
         self.title.setText(m.name)
         self.badge.set_status(state.status)

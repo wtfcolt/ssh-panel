@@ -13,6 +13,7 @@ import contextlib
 import itertools
 import logging
 import os
+import signal
 import threading
 import time
 
@@ -28,7 +29,7 @@ from ssh_panel.connections.errors import (
     SSHPanelConnectionError,
 )
 from ssh_panel.connections.hostkeys import HostKeyStore
-from ssh_panel.connections.ssh import CommandResult, SSHConnection
+from ssh_panel.connections.ssh import CommandResult, SSHConnection, stream_output
 from ssh_panel.monitoring.collectors import LocalCollector, SSHCollector
 from ssh_panel.monitoring.models import Health, MachineStatus
 
@@ -45,6 +46,8 @@ class MonitorService(QObject):
     # request id, machine id, CommandResult or str (error). Only for explicit management
     # actions (TD-020); monitoring itself never uses it.
     command_done = Signal(int, str, object)
+    command_output = Signal(int, str, str)
+    sftp_done = Signal(int, str, object)
 
     def __init__(
         self,
@@ -127,30 +130,51 @@ class MonitorService(QObject):
     def request_processes(self, machine_id: str) -> None:
         self._submit(self._call(machine_id, "send_processes"))
 
-    def run_script(self, machine_id: str, script: str, timeout: float = 30.0) -> int:
+    def run_script(
+        self, machine_id: str, script: str, timeout: float = 30.0, *, output_limit: int = 0
+    ) -> int:
         """Run ``script`` with ``sh -s`` on the machine as the configured user, once.
 
         Used only by management actions the user asked for. Never adds sudo. The result
         arrives as ``command_done(request_id, machine_id, CommandResult | str)``.
+        With a positive ``output_limit``, combined output arrives through ``command_output``
+        up to that many characters and the final result carries the exit status.
         """
+        return self._request(
+            machine_id, self.command_done, "run_script", script, timeout, output_limit
+        )
+
+    def run_sftp(self, machine_id: str, operation) -> int:
+        """Run a file operation on a separate channel of the authenticated SSH connection."""
+        return self._request(machine_id, self.sftp_done, "run_sftp", operation)
+
+    def _request(self, machine_id, done, method, *args) -> int:
         request_id = next(self._request_ids)
         if self._loop is None:
             # Deliver later, like a real result, so callers can register the id first.
             QTimer.singleShot(
                 0,
-                lambda: self.command_done.emit(request_id, machine_id, "Monitoring is not running"),
+                lambda: done.emit(request_id, machine_id, "Monitoring is not running"),
             )
         else:
-            self._submit(self._run_script(request_id, machine_id, script, timeout))
+            self._submit(self._run_request(request_id, machine_id, done, method, args))
         return request_id
 
-    async def _run_script(self, request_id, machine_id, script, timeout) -> None:
+    async def _run_request(self, request_id, machine_id, done, method, args) -> None:
         worker = self._workers.get(machine_id)
         if worker is None:
-            self.command_done.emit(request_id, machine_id, "Unknown machine")
+            done.emit(request_id, machine_id, "Unknown machine")
             return
-        result = await worker.run_script(script, timeout)
-        self.command_done.emit(request_id, machine_id, result)
+        task = asyncio.current_task()
+        worker.requests.add(task)
+        try:
+            result = await getattr(worker, method)(request_id, *args)
+        except asyncio.CancelledError:
+            done.emit(request_id, machine_id, "Machine connection was stopped")
+            raise
+        finally:
+            worker.requests.discard(task)
+        done.emit(request_id, machine_id, result)
 
     # ---- worker-thread side --------------------------------------------------------------
 
@@ -188,6 +212,7 @@ class _MachineWorker:
         self.id = machine.id
         self._wake = asyncio.Event()
         self._task: asyncio.Task | None = None
+        self.requests: set[asyncio.Task] = set()
         self._pending_host_key: HostKeyUnknown | None = None
         self._conn: SSHConnection | None = None
         self._collector: LocalCollector | SSHCollector | None = None
@@ -197,6 +222,10 @@ class _MachineWorker:
         self._task = asyncio.create_task(self._run(), name=f"machine-{self.machine.name}")
 
     async def stop(self) -> None:
+        requests = list(self.requests)
+        for task in requests:
+            task.cancel()
+        await asyncio.gather(*requests, return_exceptions=True)
         if self._task is not None:
             self._task.cancel()
             with contextlib.suppress(asyncio.CancelledError, Exception):
@@ -238,17 +267,59 @@ class _MachineWorker:
             return
         self.service.processes.emit(self.id, procs)
 
-    async def run_script(self, script: str, timeout: float) -> CommandResult | str:
+    async def run_script(
+        self, request_id: int, script: str, timeout: float, output_limit: int
+    ) -> CommandResult | str:
+        output = []
+        remaining = output_limit
+        scheduled = None
+
+        def flush() -> None:
+            nonlocal scheduled
+            scheduled = None
+            if output:
+                self.service.command_output.emit(request_id, self.id, "".join(output))
+                output.clear()
+
+        def on_output(chunk: str) -> None:
+            nonlocal remaining, scheduled
+            if not chunk or remaining < 0:
+                return
+            output.append(chunk[:remaining])
+            if len(chunk) > remaining:
+                output.append(f"\n… output cut at {output_limit:,} characters")
+            remaining -= len(chunk)
+            if scheduled is None:
+                scheduled = asyncio.get_running_loop().call_later(0.04, flush)
+
         try:
             if self.machine.kind is MachineKind.LOCAL:
-                return await asyncio.wait_for(_run_local_script(script), timeout)
+                async with asyncio.timeout(timeout):
+                    return await _run_local_script(script, on_output if output_limit else None)
             if not self._online or self._conn is None:
                 return f"{self.machine.name} is not connected"
+            if output_limit:
+                async with asyncio.timeout(timeout):
+                    status = await self._conn.stream("sh -s", script, on_output)
+                return CommandResult(status, "", "")
             return await self._conn.run("sh -s", input=script, timeout=timeout)
         except TimeoutError:
             return f"The command did not finish within {timeout:.0f} s"
         except Exception as exc:  # noqa: BLE001 - reported to the UI, never fatal
             return f"Could not run the command: {exc}"
+        finally:
+            if scheduled is not None:
+                scheduled.cancel()
+                flush()
+
+    async def run_sftp(self, _request_id: int, operation):
+        if self._conn is None or not self._conn.connected:
+            return f"{self.machine.name} is not connected over SSH"
+        try:
+            async with self._conn.start_sftp_client() as client:
+                return await operation(client)
+        except Exception as exc:  # noqa: BLE001 - SFTP failures are isolated from monitoring
+            return f"File operation failed: {exc}"
 
     # ---- main loops ---------------------------------------------------------------------
 
@@ -357,18 +428,25 @@ class _MachineWorker:
         return MachineStatus(Health.NEEDS_ACTION, str(error), action="other")
 
 
-async def _run_local_script(script: str) -> CommandResult:
+async def _run_local_script(script: str, on_output=None) -> CommandResult:
     proc = await asyncio.create_subprocess_exec(
         "sh", "-s",
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE, env={**os.environ, "LC_ALL": "C"},
+        stderr=asyncio.subprocess.STDOUT if on_output else asyncio.subprocess.PIPE,
+        env={**os.environ, "LC_ALL": "C"},
         start_new_session=True,  # no controlling terminal: sudo cannot prompt here
     )  # fmt: skip
     try:
+        if on_output is not None:
+            proc.stdin.write(script.encode())
+            proc.stdin.close()
+            await stream_output(proc.stdout, on_output)
+            return CommandResult(await proc.wait(), "", "")
         out, err = await proc.communicate(script.encode())
     except asyncio.CancelledError:
         with contextlib.suppress(ProcessLookupError):
-            proc.kill()
+            os.killpg(proc.pid, signal.SIGKILL)
+        await proc.communicate()
         raise
     return CommandResult(
         proc.returncode,

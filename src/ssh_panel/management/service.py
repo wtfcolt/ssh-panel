@@ -26,18 +26,22 @@ class ManagementService(QObject):
     # request id, machine id, payload (Outcome, list[ServiceInfo], (entries, note),
     # CommandResult, or str for an error)
     finished = Signal(int, str, object)
+    output = Signal(int, str, str)
 
     def __init__(self, monitor, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.monitor = monitor
         self._pending: dict[int, Callable] = {}
         monitor.command_done.connect(self._on_done)
+        monitor.command_output.connect(self.output)
 
-    def _run(self, machine_id: str, script: str, timeout: float, parse: Callable) -> int:
+    def _run(
+        self, machine_id: str, script: str, timeout: float, parse: Callable, **options
+    ) -> int:
         def wrapped(result):
             return result if isinstance(result, str) else parse(result)
 
-        request_id = self.monitor.run_script(machine_id, script, timeout)
+        request_id = self.monitor.run_script(machine_id, script, timeout, **options)
         self._pending[request_id] = wrapped
         return request_id
 
@@ -85,5 +89,8 @@ class ManagementService(QObject):
             lambda r: c.parse_journal(r.stdout, r.stderr),
         )
 
-    def run_custom(self, machine_id: str, command: str) -> int:
-        return self._run(machine_id, c.custom_script(command), CUSTOM_TIMEOUT, lambda r: r)
+    def run_custom(self, machine_id: str, command: str, *, stream: bool = False) -> int:
+        options = {"output_limit": c.MAX_OUTPUT} if stream else {}
+        return self._run(
+            machine_id, c.custom_script(command), CUSTOM_TIMEOUT, lambda r: r, **options
+        )

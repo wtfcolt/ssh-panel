@@ -8,7 +8,7 @@ Requirements from the developer notes, with stable IDs for use in the roadmap, p
 - **Proposed:** the notes say "investigate" or the item depends on research; needs research and approval before it is treated as confirmed.
 - **Open:** depends on an unresolved question (see [`../_notes_from_dev.md`](../_notes_from_dev.md), NEEDS MY INPUT section).
 
-No requirement is implemented yet.
+See [Current Status](../CURRENT_STATUS.md) for implementation and verification.
 
 ---
 
@@ -33,6 +33,7 @@ No requirement is implemented yet.
 | FR-DASH-03 | Each machine displays: CPU utilization; CPU model and processor info; memory usage and available memory; storage devices, capacity, and free space; network upload/download activity; uptime; load average; running process count; OS and kernel info; connection status. | Confirmed |
 | FR-DASH-04 | Detailed machine views with historical performance graphs and additional system information. | Confirmed (graphs depend on FR-HIST) |
 | FR-DASH-05 | Dashboard customization. | Proposed (Phase 6) |
+| FR-DASH-06 | A single click on an Overview card opens the machine's main tab. | Confirmed |
 
 ### Monitoring (FR-MON)
 
@@ -98,6 +99,8 @@ The notes say "Investigate adding" for this whole section.
 | FR-MGMT-05 | Execute custom commands. | Proposed |
 | FR-MGMT-06 | Save frequently used commands as reusable shortcuts. | Proposed |
 | FR-MGMT-07 | Management operations require explicit user interaction and confirmation for potentially destructive actions. | Confirmed (applies whenever management exists) |
+| FR-MGMT-08 | Display stdout and stderr in the Commands pane as output arrives from a running command. | Confirmed |
+| FR-MGMT-09 | Browse remote directories and upload and download files over SFTP as the configured SSH user. | Confirmed |
 
 ### Historical monitoring and alerts (FR-HIST, FR-ALRT), to investigate
 
@@ -109,6 +112,7 @@ The notes say "Investigate adding" for this whole section.
 | FR-HIST-04 | Previously collected history is not lost when a machine disconnects. | Confirmed |
 | FR-HIST-05 | Show last-known metrics when a machine becomes unavailable. | Proposed |
 | FR-HIST-06 | Configurable historical data retention. | Proposed (default Q-04) |
+| FR-HIST-07 | Select the last 15 minutes or last 30 minutes in the History tab. | Confirmed |
 | FR-ALRT-01 | Configurable resource thresholds. | Proposed |
 | FR-ALRT-02 | Alerts for high resource utilization. | Proposed |
 | FR-ALRT-03 | Notifications when machines disconnect or reconnect. | Proposed |

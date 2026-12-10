@@ -1,6 +1,6 @@
 """One SSH connection per remote machine, built on asyncssh (TD-012).
 
-Used by the SSH collector (Phase 2) and, later, by management actions (Phase 5).
+Used by the SSH collector, management commands, and file transfers.
 Everything here runs on the worker thread's asyncio loop, never on the GUI thread
 (TD-015). Secrets: a key passphrase, if needed, is held only in memory on this
 object for the life of the connection and is never written anywhere (FR-SSH-01/04).
@@ -9,9 +9,11 @@ object for the life of the connection and is never written anywhere (FR-SSH-01/0
 from __future__ import annotations
 
 import asyncio
+import codecs
 import contextlib
 import enum
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -232,6 +234,24 @@ class SSHConnection:
 
     # ---- commands ---------------------------------------------------------------------
 
+    def start_sftp_client(self):
+        if not self.connected:
+            raise ConnectionFailed(f"Not connected to {self.machine.host}")
+        return self._conn.start_sftp_client()
+
+    async def stream(self, command: str, input: str, on_output: Callable[[str], None]) -> int:
+        """Stream combined output from one command channel."""
+        if not self.connected:
+            raise ConnectionFailed(f"Not connected to {self.machine.host}")
+        async with self._conn.create_process(
+            command, input=input.encode(), encoding=None, stderr=asyncssh.STDOUT
+        ) as proc:
+            await stream_output(proc.stdout, on_output)
+            await proc.wait_closed()
+            if proc.exit_status is None:
+                raise ConnectionFailed(f"Command channel closed on {self.machine.host}")
+            return proc.exit_status
+
     async def run(
         self, command: str, *, input: str | None = None, timeout: float = COMMAND_TIMEOUT
     ) -> CommandResult:
@@ -251,6 +271,13 @@ class SSHConnection:
             stdout=_as_text(result.stdout),
             stderr=_as_text(result.stderr),
         )
+
+
+async def stream_output(reader, on_output: Callable[[str], None]) -> None:
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    while chunk := await reader.read(8192):
+        on_output(decoder.decode(chunk))
+    on_output(decoder.decode(b"", final=True))
 
 
 def _as_text(value) -> str:

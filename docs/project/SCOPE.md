@@ -10,6 +10,7 @@
 - In-app SSH key setup and troubleshooting guide.
 - Embedded terminals (SSH for remote, local shell for local) and an external-terminal option.
 - Local storage of historical metrics.
+- Browse remote directories and transfer individual files over SFTP using the machine's SSH connection.
 
 ## Included but pending research ("investigate")
 
@@ -33,7 +34,7 @@ See the NEEDS MY INPUT section of [`../_notes_from_dev.md`](../_notes_from_dev.m
 
 ## Current development boundaries
 
-As of 2026-11-28 the repository contains documentation only. No application code exists. Implementation starts after the architecture research in Phase 1 is documented and approved (see [`../development/MASTER_ROADMAP.md`](../development/MASTER_ROADMAP.md)).
+See the [roadmap](../development/MASTER_ROADMAP.md) for implementation progress.
 
 ## Known limitations (anticipated)
 
@@ -45,3 +46,4 @@ As of 2026-11-28 the repository contains documentation only. No application code
 | Date | Change |
 |---|---|
 | 2026-11-28 | Initial scope recorded from developer notes. |
+| 2026-12-10 | Added individual file uploads and downloads over SFTP. |

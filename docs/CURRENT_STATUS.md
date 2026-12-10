@@ -1,6 +1,6 @@
 # Current Status
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-10
 
 ## Snapshot
 
@@ -8,7 +8,7 @@
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
 | **Status** | Monitoring, history, terminals, management and alerts work (M-2..M-6) |
-| **Phase** | PHASE-01..06 completed; PHASE-07 packaging next when the owner wants it |
+| **Phase** | PHASE-01..06 completed. PHASE-07 installer and updater are implemented. |
 | **Latest milestone** | M-5 System management and M-6 Alerts and polish (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
 
@@ -34,15 +34,17 @@
 | History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
 | End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; tests pass in the cloud and on the developer desktop; read-only services/logs/connection check passed on `server` and `tvpc`. Owner checked the app ("looks good"). |
 | Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud and on the developer desktop. Owner checked the app ("looks good"). |
+| Single-click Overview navigation, 15- and 30-minute history, and streaming Commands output | Implemented and verified with automated Qt, local command, and in-process SSH tests. |
+| Remote Files tab (SFTP browse, upload, download) | Implemented and verified with an in-process SFTP server. Manual verification on `server` and `tvpc` is pending. |
 
 ## Outstanding
 
-- **Owner input:** Q-01 (confirm the three machines are enough), Q-09 (distribution, low priority), Q-10 (doc file names) in [`_notes_from_dev.md`](_notes_from_dev.md).
-- **Research:** RES-06 completed; RES-07/08 open; RES-09 deferred.
+- **Owner input** Q-01 (confirm the three machines are enough) and Q-10 (doc file names). See [the inbox](_notes_from_dev.md).
+- **Research** RES-06 and RES-07 completed. RES-08 open. RES-09 deferred.
 
 ## Upcoming priorities
 
-1. PHASE-07 packaging and distribution (RES-07, Q-09) when the owner wants it.
+1. Verify the new Files tab on the owner's configured remote machines.
 
 ## Major outstanding issues
 
@@ -50,6 +52,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-12-10 — Implemented the four developer notes and archived them as N-005 to N-008.
 - 2026-11-28: Phase 5 management (MGMT-01..04) and Phase 6 alerts and polish (ALRT-01..07) implemented; GPL-3.0 license.
 - 2026-11-28: Phase 3 history (HIST-01..04, RES-05, TD-019) and Phase 4 terminal (TERM-01..04) implemented.
 - 2026-11-28: Phase 2 live monitoring implemented (MON-01..09).

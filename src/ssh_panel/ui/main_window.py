@@ -79,6 +79,7 @@ class MainWindow(QMainWindow):
         self.states: dict[str, MachineState] = {}
         self.views: dict[str, MachineView] = {}
         self._series_requests: dict[int, float] = {}
+        self._disk_requests: dict[int, float] = {}
 
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
@@ -187,7 +188,7 @@ class MainWindow(QMainWindow):
         view = self.views.get(machine_id)
         if view is None:
             state = self.states[machine_id]
-            view = MachineView(state, management=self.management)
+            view = MachineView(state, management=self.management, monitor=self.service)
             view.processes_requested.connect(self._request_processes)
             view.action_requested.connect(self.handle_action)
             view.terminal_requested.connect(self.open_terminal)
@@ -346,7 +347,7 @@ class MainWindow(QMainWindow):
 
     def _request_disks(self, machine_id: str, window_s: float) -> None:
         if self.history is not None:
-            self.history.request_disks(machine_id, window_s)
+            self._disk_requests[self.history.request_disks(machine_id, window_s)] = window_s
 
     def _on_series(self, request_id: int, machine_id: str, series) -> None:
         window_s = self._series_requests.pop(request_id, None)
@@ -354,9 +355,10 @@ class MainWindow(QMainWindow):
         if view is not None and window_s == view.history.window_s:
             view.history.set_series(series)
 
-    def _on_disks(self, _request_id: int, machine_id: str, disks) -> None:
+    def _on_disks(self, request_id: int, machine_id: str, disks) -> None:
+        window_s = self._disk_requests.pop(request_id, None)
         view = self.views.get(machine_id)
-        if view is not None:
+        if view is not None and window_s == view.history.window_s:
             view.history.set_disks(disks)
 
     def _on_latest(self, latest: dict) -> None:

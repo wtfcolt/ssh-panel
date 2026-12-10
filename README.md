@@ -38,9 +38,11 @@ Add machines with **Machines → Manage machines** (Ctrl+M). A remote machine ca
 ]}
 ```
 
-Each machine tab has **History** graphs (last hour to last year) and **Open terminal** / **External terminal** buttons; all terminals live in the **Terminals** tab (Ctrl+T), where Ctrl+Shift+C/V copy and paste. **Machines → Settings** (Ctrl+,) sets the poll interval (default 2 s), how long history is kept (every sample 24 h, then 1-minute averages 30 days and 15-minute averages a year), and the external terminal command. History is stored in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
+Click an **Overview** card to open that machine's tab. **History** has graph ranges from the last 15 minutes to the last year. Each machine tab offers **Open terminal** and **External terminal**. Embedded sessions live in **Terminals** (Ctrl+T), where Ctrl+Shift+C/V copy and paste. **Machines → Settings** (Ctrl+,) sets the poll interval (default 2 s), how long history is kept (every sample 24 h, then 1-minute averages 30 days and 15-minute averages a year), and the external terminal command. History is stored in `~/.local/share/ssh-panel/history.sqlite3`, settings in `~/.config/ssh-panel/settings.json`.
 
 Management is in each machine's tab: **End process…** on the Processes tab, and the **Services**, **Logs** and **Commands** tabs. Everything runs as your SSH user and asks before changing anything. When an action needs root, ssh-panel offers to open `sudo …` in a terminal, where you type your password into sudo; it never sees or stores it. **Check connection** runs a read-only, step-by-step test of a machine.
+
+The **Commands** pane shows output as it arrives. On a remote machine, **Files** browses directories and uploads or downloads individual files using the existing SSH connection. The server needs its SFTP subsystem enabled. Transfers preserve existing files at the destination.
 
 Alerts (CPU above 90 % for 5 minutes, memory or any disk above 90 %, offline for over 60 s) appear as desktop notifications and on the overview cards; change them in Settings. Closing the window keeps ssh-panel monitoring in the system tray; use **Quit** to exit. **Machines → Export/Import backup** saves or restores machines and settings (never secrets).
 

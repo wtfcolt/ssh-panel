@@ -6,6 +6,7 @@ import shlex
 import subprocess
 import threading
 import time
+from functools import partial
 
 import pytest
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -15,7 +16,9 @@ from ssh_panel.config import Machine, MachineKind
 from ssh_panel.config.models import ConfigError
 from ssh_panel.config.settings import AppSettings, SettingsStore
 from ssh_panel.connections import Backoff
+from ssh_panel.connections.ssh import CommandResult
 from ssh_panel.management import commands as c
+from ssh_panel.management import files
 from ssh_panel.management.service import ManagementService
 from ssh_panel.monitoring.service import MonitorService
 from ssh_panel.terminal.commands import session_command
@@ -242,6 +245,32 @@ def test_custom_command_local(qapp, local_service):
     assert (res.exit_status, res.stdout, res.stderr) == (3, "out\n", "err\n")
 
 
+def assert_streams_before_exit(qapp, mgmt, machine_id, gate):
+    output, results = [], []
+    mgmt.output.connect(lambda *args: output.append(args))
+    mgmt.finished.connect(lambda *args: results.append(args))
+    request = mgmt.run_custom(
+        machine_id,
+        f"printf before; while [ ! -f {shlex.quote(str(gate))} ]; do sleep 0.05; done; "
+        "printf after >&2; exit 3",
+        stream=True,
+    )
+    try:
+        assert pump(qapp, lambda: output)
+        assert output == [(request, machine_id, "before")]
+        assert not results
+    finally:
+        gate.touch()
+    assert pump(qapp, lambda: results)
+    assert output[-1] == (request, machine_id, "after")
+    assert results == [(request, machine_id, CommandResult(3, "", ""))]
+
+
+def test_custom_command_streams_locally(qapp, local_service, tmp_path):
+    _, mgmt = local_service
+    assert_streams_before_exit(qapp, mgmt, "local", tmp_path / "local-gate")
+
+
 def test_sudo_is_never_prompted_outside_a_terminal(qapp, local_service):
     """A custom command that uses sudo cannot sit waiting for a hidden password prompt."""
     _, mgmt = local_service
@@ -257,9 +286,13 @@ def test_unknown_or_offline_machine(qapp, local_service):
     assert wait_result(qapp, m2, m2.run_custom("local", "true")) == "Monitoring is not running"
 
 
-def test_custom_command_over_ssh(qapp, ssh_env):  # noqa: F811
+@pytest.fixture
+def remote_service(qapp, ssh_env, tmp_path):  # noqa: F811
+    remote = tmp_path / "sftp"
+    remote.mkdir()
+
     async def serve(stop, info):
-        async with ssh_server(ssh_env["tmp"], [ssh_env["key"]]) as server:
+        async with ssh_server(ssh_env["tmp"], [ssh_env["key"]], sftp_root=remote) as server:
             info["server"] = server
             while not stop.is_set():
                 await asyncio.sleep(0.05)
@@ -280,22 +313,71 @@ def test_custom_command_over_ssh(qapp, ssh_env):  # noqa: F811
     service.start([ssh_machine(ssh_env, server.port, id="srv")])
     try:
         assert pump(qapp, lambda: len(snaps) >= 1)
-        res = wait_result(qapp, mgmt, mgmt.run_custom("srv", "echo over-ssh; exit 4"))
-        assert (res.exit_status, res.stdout) == (4, "over-ssh\n")
-        child = subprocess.Popen(["sleep", "60"])
-        try:
-            out = wait_result(qapp, mgmt, mgmt.end_process("srv", child.pid, "sleep"))
-            assert out.ok, out.message
-            assert child.wait(5) == -15
-        finally:
-            child.kill()
-        # Monitoring carries on after management commands on the same connection.
-        n = len(snaps)
-        assert pump(qapp, lambda: len(snaps) >= n + 2)
+        yield service, mgmt, snaps, remote
     finally:
         service.stop()
         stop_flag.set()
         t.join(5)
+
+
+def test_custom_command_over_ssh(qapp, remote_service, tmp_path):
+    _, mgmt, snaps, _ = remote_service
+    res = wait_result(qapp, mgmt, mgmt.run_custom("srv", "echo over-ssh; exit 4"))
+    assert (res.exit_status, res.stdout) == (4, "over-ssh\n")
+    assert_streams_before_exit(qapp, mgmt, "srv", tmp_path / "ssh-gate")
+    child = subprocess.Popen(["sleep", "60"])
+    try:
+        out = wait_result(qapp, mgmt, mgmt.end_process("srv", child.pid, "sleep"))
+        assert out.ok, out.message
+        assert child.wait(5) == -15
+    finally:
+        child.kill()
+    n = len(snaps)
+    assert pump(qapp, lambda: len(snaps) >= n + 2)
+
+
+def test_sftp_files_tab_round_trip(qapp, remote_service, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog
+
+    from ssh_panel.ui.files_view import FilesView
+
+    service, _, _, remote = remote_service
+    (remote / "data").mkdir()
+    source = tmp_path / "example file.bin"
+    contents = bytes(range(256)) * 4096
+    source.write_bytes(contents)
+    target = tmp_path / "download.bin"
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(source), ""))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_, **__: (str(target), ""))
+    view = FilesView("srv", service)
+    view.set_online(True)
+    view.show()
+    try:
+        assert pump(qapp, lambda: view.entries.topLevelItemCount() == 1)
+        view.entries.itemActivated.emit(view.entries.topLevelItem(0), 0)
+        assert pump(qapp, lambda: view.directory == "/data")
+        view.upload_button.click()
+        assert pump(qapp, lambda: view.entries.topLevelItemCount() == 1)
+        assert "Uploaded" in view.status.text()
+        assert (remote / "data" / source.name).read_bytes() == contents
+        view.entries.setCurrentItem(view.entries.topLevelItem(0))
+        view.download_button.click()
+        assert pump(qapp, lambda: "Downloaded" in view.status.text())
+        assert target.read_bytes() == contents
+        target.write_bytes(b"keep me")
+        view.download_button.click()
+        assert pump(qapp, lambda: "already exists" in view.status.text())
+        assert target.read_bytes() == b"keep me"
+
+        replies = []
+        service.sftp_done.connect(lambda *args: replies.append(args))
+        rid = service.run_sftp("srv", partial(files.upload, source=source, directory="/data"))
+        assert pump(qapp, lambda: replies)
+        assert replies[0][:2] == (rid, "srv")
+        assert "already exists" in replies[0][2]
+        assert list((remote / "data").iterdir()) == [remote / "data" / source.name]
+    finally:
+        view.close()
 
 
 # ---- UI with a fake transport -----------------------------------------------------------
@@ -303,6 +385,7 @@ def test_custom_command_over_ssh(qapp, ssh_env):  # noqa: F811
 
 class FakeMonitor(QObject):
     command_done = Signal(int, str, object)
+    command_output = Signal(int, str, str)
 
     def __init__(self, replies):
         super().__init__()
@@ -310,17 +393,24 @@ class FakeMonitor(QObject):
         self.scripts = []
         self.n = 0
 
-    def run_script(self, machine_id, script, timeout=30.0):
+    def run_script(self, machine_id, script, timeout=30.0, *, output_limit=0):
         self.n += 1
         rid = self.n
         self.scripts.append(script)
         result = next((r for key, r in self.replies if key in script), "no reply")
-        QTimer.singleShot(0, lambda: self.command_done.emit(rid, machine_id, result))
+
+        def reply():
+            if output_limit and isinstance(result, CommandResult):
+                self.command_output.emit(rid, machine_id, result.stdout + result.stderr)
+                self.command_done.emit(rid, machine_id, CommandResult(result.exit_status, "", ""))
+            else:
+                self.command_done.emit(rid, machine_id, result)
+
+        QTimer.singleShot(0, reply)
         return rid
 
 
 def test_machine_view_management_sections(qapp, monkeypatch):
-    from ssh_panel.connections.ssh import CommandResult
     from ssh_panel.ui import machine_view, management_view
     from ssh_panel.ui.machine_view import MachineView
     from ssh_panel.ui.state import MachineState

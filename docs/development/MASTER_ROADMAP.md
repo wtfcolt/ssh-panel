@@ -23,12 +23,13 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | PHASE-04 | Terminal | M-4 | Completed 2026-11-28 |
 | PHASE-05 | System management | M-5 | Completed 2026-11-28 |
 | PHASE-06 | Alerts and polish | M-6 | Completed 2026-11-28 |
-| PHASE-07 | Packaging and distribution | M-7 | In Progress (RES-07 done; Q-09 asked) |
+| PHASE-07 | Packaging and distribution | M-7 | In Progress (installer chosen and implemented) |
 
 ## Next up
 
-1. PHASE-07 packaging and distribution when the owner wants it (RES-07, Q-09).
-2. Remaining owner questions in [`../_notes_from_dev.md`](../_notes_from_dev.md) (Q-11 license, Q-01 distros).
+1. Verify the Files tab on the configured remote machines.
+2. Finish Phase 7 installation verification.
+3. Review Q-01 and Q-10. [Developer inbox](../_notes_from_dev.md)
 
 ---
 
@@ -125,6 +126,15 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 |---|---|---|---|---|---|
 | PKG-01 | Packaging and installation method | P3 | In Progress | RES-07, Q-09 | TR-06 ; install script built and tested in the cloud (owner chose it 2026-11-28, TD-022) |
 | PKG-02 | Update mechanism | P3 | In Progress | PKG-01, Q-09 | TR-06 ; `ssh-panel-update` / Help → Update tested in the cloud |
+
+## December 2026 developer notes
+
+| ID | Task | Status | Depends on | Requirements |
+|---|---|---|---|---|
+| MON-10 | Open a machine tab with a single Overview card click | Completed 2026-12-10 (Qt test) | MON-03/04 | FR-DASH-06 |
+| HIST-05 | Add 15- and 30-minute history ranges | Completed 2026-12-10 (Qt and SQLite history test) | HIST-02 | FR-HIST-07 |
+| MGMT-05 | Stream custom command output in the Commands pane | Completed 2026-12-10 (local and in-process SSH tests) | MGMT-04 | FR-MGMT-08 |
+| MGMT-06 | Browse and transfer individual files over SFTP | Completed 2026-12-10 (in-process SFTP round trip) | FND-05, remote SFTP subsystem | FR-MGMT-09 |
 
 ## Future / deferred
 

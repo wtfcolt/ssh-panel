@@ -50,6 +50,7 @@ class MachineCard(QFrame):
         )
         self.setMinimumWidth(300)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self.title = QLabel()
         self.title.setStyleSheet("font-size: 15px; font-weight: 600;")
@@ -102,9 +103,22 @@ class MachineCard(QFrame):
         menu.addAction("Hide from overview", lambda: self.hide_requested.emit(self.machine_id))
         menu.exec(self.mapToGlobal(pos))
 
-    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802 (Qt naming)
-        self.open_requested.emit(self.machine_id)
-        super().mouseDoubleClickEvent(event)
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if (
+            event.button() == Qt.MouseButton.LeftButton
+            and self.rect().contains(event.position().toPoint())
+        ):
+            event.accept()
+            self.open_requested.emit(self.machine_id)
+            return
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            event.accept()
+            self.open_requested.emit(self.machine_id)
+            return
+        super().keyPressEvent(event)
 
     def update_state(self, state: MachineState) -> None:
         m = state.machine
@@ -191,7 +205,7 @@ class OverviewPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         bar = QHBoxLayout()
         bar.setContentsMargins(10, 6, 10, 0)
-        hint = QLabel("Right-click a card to move or hide it.")
+        hint = QLabel("Click a machine to open it. Right-click to move or hide it.")
         hint.setStyleSheet(f"color: {COLORS['muted']};")
         bar.addWidget(hint)
         bar.addStretch(1)

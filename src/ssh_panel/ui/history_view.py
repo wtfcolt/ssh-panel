@@ -13,6 +13,8 @@ from ssh_panel.ui.chart import Series, TimeSeriesChart
 from ssh_panel.ui.theme import COLORS
 
 WINDOWS = (
+    ("Last 15 minutes", 15 * 60),
+    ("Last 30 minutes", 30 * 60),
     ("Last hour", 3600),
     ("Last 6 hours", 6 * 3600),
     ("Last 24 hours", 86400),
@@ -35,6 +37,7 @@ class HistoryView(QWidget):
         self.range = QComboBox()
         for label, seconds in WINDOWS:
             self.range.addItem(label, seconds)
+        self.range.setCurrentIndex(self.range.findData(3600))
         self.range.currentIndexChanged.connect(lambda _i: self.refresh())
         note = QLabel("History is recorded while ssh-panel is running.")
         note.setStyleSheet(f"color: {COLORS['muted']};")

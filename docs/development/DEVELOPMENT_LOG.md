@@ -2,6 +2,13 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-12-10 — Developer notes N-005 to N-008
+
+- Commands now stream combined output with the existing display limit and preserve output when a command fails or times out.
+- Overview cards open the machine tab on a single click. History adds 15- and 30-minute ranges and filters stale disk results after a range switch.
+- The Files tab uses AsyncSSH's SFTP client on a separate channel. Transfers stage files and preserve existing destinations. [AsyncSSH API documentation](https://asyncssh.readthedocs.io/en/stable/api.html)
+- The full suite passed with 123 tests passed and 3 skipped. Ruff passed. Automated checks covered Overview navigation, shorter history ranges, live local and SSH command output, and the SFTP Files tab against an in-process server.
+
 ## 2026-11-28: Phase 7 packaging (RES-07, PKG-01/02)
 
 - **Trigger:** owner: "move on to the next phase"; chose "Install script (recommended)" after RES-07.
