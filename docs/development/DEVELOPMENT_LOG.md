@@ -2,6 +2,12 @@
 
 Chronological technical history. Newest first. Keep entries concise.
 
+## 2026-12-10 — Command terminal tabs (MGMT-08)
+
+- The owner approved N-009. Commands uses one Run action, and each confirmed custom or saved command opens a new QTermWidget session in the pane. Finished tabs keep their output and exit status.
+- Qt tests exercised concurrent local tabs, interactive input, output after exit, and cleanup when closing a running tab. A loopback test exercised system SSH against the in-process server.
+- Archived Q-02 using the existing FND-01 approval of the batched SSH collector.
+
 ## 2026-12-10 — Two-pane Files tab
 
 - The local file model and the remote directory listing sit side by side. Each pane has a parent-directory button. Dropping files onto a folder uses that folder as the destination. Double-clicking a file uses the directory open in the opposite pane.

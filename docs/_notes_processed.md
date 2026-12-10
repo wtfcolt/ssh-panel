@@ -6,6 +6,23 @@ Historical record of notes moved out of [`_notes_from_dev.md`](_notes_from_dev.m
 
 ---
 
+## N-009 — Command terminal tabs
+
+- **Processed** 2026-12-10
+- **Original request** “the bottom part of the commands where we see output should be a terminal. when you run a command, it's run in a terminal down there. instead of buttons for 'run' and 'run in terminal', have tabs for each terminal opened by a command so each command has their own terminal down there”
+- **Disposition** Approved by the owner and implemented as MGMT-08 on 2026-12-10.
+- **Result** One Run action opens a terminal tab per custom or saved command. Sessions accept interactive input and keep the output and exit status visible after they finish. Execution still requires confirmation.
+- **Docs updated** [Requirements](project/REQUIREMENTS.md), [Architecture](architecture/OVERVIEW.md#command-terminal-tabs), [Roadmap](development/MASTER_ROADMAP.md), [Status](CURRENT_STATUS.md), [Active task](development/ACTIVE_TASK.md), and [Development log](development/DEVELOPMENT_LOG.md).
+
+## Q-02 — Efficient remote metrics collection
+
+- **Processed** 2026-12-10
+- **Original question** “How should remote metrics be retrieved efficiently?”
+- **Disposition** Approved with FND-01 on 2026-11-28 and implemented in MON-02.
+- **Findings** One batched `sh -s` script per poll over a persistent SSH connection reads `/proc` and `df`. Research measured about 12 ms of remote CPU and 4 KB per poll, or about 0.6% of one core at a 2 s interval. [RES-02](research/RES-02-remote-metrics.md) and [TD-014](architecture/TECHNICAL_DECISIONS.md#td-012-to-td-018-core-stack-and-architecture-approved-2026-11-28-fnd-01) already record the answer.
+
+---
+
 ## N-005 to N-008 — Command output, Overview navigation, SFTP, and history ranges
 
 - **Processed** 2026-12-10

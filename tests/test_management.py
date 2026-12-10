@@ -3,12 +3,14 @@
 import asyncio
 import os
 import shlex
+import shutil
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config import Machine, MachineKind
@@ -20,6 +22,7 @@ from ssh_panel.management import commands as c
 from ssh_panel.management.service import ManagementService
 from ssh_panel.monitoring.service import MonitorService
 from ssh_panel.terminal.commands import session_command
+from ssh_panel.terminal.widget import terminal_available
 from sshserver import known_hosts_line, ssh_server
 from test_monitoring import pump, ssh_env, ssh_machine  # noqa: F401 - fixture reuse
 
@@ -505,7 +508,6 @@ def test_machine_view_management_sections(qapp, monkeypatch):
             1, "Failed to restart nginx.service: Interactive authentication required.\n", "")),
         ("journalctl", CommandResult(0, journal, "")),
         ("kill -TERM 4242", CommandResult(1, "", "kill: (4242) - Operation not permitted")),
-        ("uptime", CommandResult(0, "up 3 days\n", "")),
     ])  # fmt: skip
     for mod in (machine_view, management_view):
         monkeypatch.setattr(mod, "confirm", lambda *a, **k: True)
@@ -539,12 +541,127 @@ def test_machine_view_management_sections(qapp, monkeypatch):
     assert pump(qapp, lambda: len(terminals) == 2, timeout=3)
     assert "sudo -- kill -TERM 4242" in terminals[-1][1]
 
-    view.commands.command.setPlainText("uptime")
-    view.commands.run()
-    assert pump(qapp, lambda: "up 3 days" in view.commands.output.toPlainText(), timeout=3)
-    assert "exit status 0" in view.commands.info.text()
     assert not any("sudo" in s for s in fake.scripts)  # the app itself never runs sudo
     view.close()
+
+
+@pytest.mark.skipif(not terminal_available(), reason="QTermWidget missing")
+def test_command_tabs_run_independently_and_keep_output(qapp, monkeypatch):
+    from ssh_panel.ui import management_view
+    from ssh_panel.ui.main_window import MainWindow
+
+    decisions = iter((False, True, True, True))
+    monkeypatch.setattr(management_view, "confirm", lambda *a: next(decisions))
+    saved = [{"name": "Saved task", "command": "printf 'saved-output\\n'; exit 3"}]
+    window = MainWindow([LOCAL], settings=AppSettings(saved_commands=saved))
+    window.show()
+    window.open_machine(LOCAL.id)
+    view = window.views[LOCAL.id]
+    commands = view.commands
+    view.sections.setCurrentWidget(commands)
+    try:
+        interactive = (
+            "test -t 0 && test -t 1 && printf 'pty-ready\\n'; "
+            "read -r value; printf 'response: %s\\n' \"$value\" >&2"
+        )
+        commands.command.setPlainText(interactive)
+        commands.run_button.click()
+        assert commands.tabs.count() == 0
+
+        commands.run_button.click()
+        first = commands.tabs.currentWidget()
+        first_output = []
+        first.term.receivedData.connect(first_output.append)
+        assert pump(qapp, lambda: "pty-ready" in "".join(first_output), timeout=5)
+        assert first.running
+
+        commands.saved_list.setCurrentRow(0)
+        commands.saved_list.itemDoubleClicked.emit(commands.saved_list.item(0))
+        second = commands.tabs.currentWidget()
+        second_output = []
+        second.term.receivedData.connect(second_output.append)
+        assert second is not first and commands.tabs.count() == 2
+        assert commands.tabs.tabText(1) == "Saved task"
+        assert window.tabs.currentWidget() is view and window.terminals.tabs.count() == 0
+        assert pump(qapp, lambda: not second.running, timeout=5)
+        assert "saved-output" in "".join(second_output)
+        assert "exit status 3" in "".join(second_output)
+        assert second.stack.currentWidget() is second.term
+        assert first.running
+
+        commands.tabs.setCurrentWidget(first)
+        first.send_text("hello\n")
+        assert pump(qapp, lambda: not first.running, timeout=5)
+        assert "response: hello" in "".join(first_output)
+        assert "exit status 0" in "".join(first_output)
+        assert first.stack.currentWidget() is first.term
+
+        commands.command.setPlainText("printf '%s\\n' \"$$\"; read -r value")
+        commands.run_button.click()
+        third = commands.tabs.currentWidget()
+        third_output = []
+        third.term.receivedData.connect(third_output.append)
+        assert pump(qapp, lambda: "\n" in "".join(third_output), timeout=5)
+        shell_pid = third.term.getShellPID()
+        command_pid = int("".join(third_output).strip())
+        commands.tabs.tabCloseRequested.emit(commands.tabs.indexOf(third))
+        assert commands.tabs.count() == 2
+        qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        assert pump(qapp, lambda: not os.path.exists(f"/proc/{shell_pid}"), timeout=5)
+
+        # A container's init can leave an already-exited orphan unreaped.
+        def command_exited():
+            try:
+                state = Path(f"/proc/{command_pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+            except FileNotFoundError:
+                return True
+            return state == "Z"
+
+        assert pump(qapp, command_exited, timeout=5)
+    finally:
+        window.close()
+    assert commands.tabs.count() == 0 and not commands.empty.isHidden()
+
+
+@pytest.mark.skipif(
+    not terminal_available() or not shutil.which("ssh"), reason="Requires a terminal and ssh"
+)
+def test_command_tab_runs_over_system_ssh(qapp, monkeypatch, ssh_env, tmp_path):  # noqa: F811
+    from ssh_panel.ui import management_view
+
+    ssh = tmp_path / "ssh"
+    known_hosts = f"UserKnownHostsFile={ssh_env['kh']}"
+    ssh.write_text(
+        f"#!/bin/sh\nexec {shlex.quote(shutil.which('ssh'))} -F /dev/null "
+        f'-o BatchMode=yes -o StrictHostKeyChecking=yes -o {shlex.quote(known_hosts)} "$@"\n'
+    )
+    ssh.chmod(0o700)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(management_view, "confirm", lambda *a: True)
+
+    async def run():
+        async with ssh_server(ssh_env["tmp"], [ssh_env["key"]]) as server:
+            ssh_env["kh"].write_text(known_hosts_line(server.port, server.host_key))
+            view = management_view.CommandsView(ssh_machine(ssh_env, server.port))
+            view.show()
+            try:
+                view.command.setPlainText("printf 'remote-output\\n'; exit 4")
+                view.run_button.click()
+                session = view.tabs.currentWidget()
+                output = []
+                session.term.receivedData.connect(output.append)
+                while session.running:
+                    qapp.processEvents()
+                    await asyncio.sleep(0.02)
+                assert server.connections
+                assert "remote-output" in "".join(output)
+                assert "exit status 4" in "".join(output)
+                assert session.stack.currentWidget() is session.term
+            finally:
+                view.close_all()
+                view.close()
+
+    asyncio.run(asyncio.wait_for(run(), timeout=10))
 
 
 # ---- optional: read-only checks against a real machine -----------------------------------

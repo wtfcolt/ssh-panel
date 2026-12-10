@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Project** | ssh-panel: Python desktop app to monitor and manage Linux machines (local + SSH) |
-| **Status** | Version 0.1.2 adds two-pane SFTP browsing and queued transfers. The owner verified version 0.1.1 on the developer desktop. |
+| **Status** | Version 0.1.3 adds embedded terminal tabs to Commands. Version 0.1.2 added two-pane SFTP browsing and queued transfers. The owner verified version 0.1.1 on the developer desktop. |
 | **Phase** | PHASE-00..07 completed; no phase in progress |
 | **Latest milestone** | M-7 Packaged and installable (2026-11-28) |
 | **Active task** | See [`development/ACTIVE_TASK.md`](development/ACTIVE_TASK.md) |
@@ -34,7 +34,8 @@
 | History in SQLite with 1-minute and 15-minute rollups, History tab charts (1 h to 1 y), last-known values for offline machines, Settings dialog (HIST-01..04) | Implemented; 75 tests pass, 2 skipped (cloud); headless screenshot checked. Desktop suite and `server`/`tvpc` tests passed 2026-11-28. Owner checked the app ("it all looks good"). |
 | End process, systemd services (start/stop/restart), journal logs, custom and saved commands; sudo only typed by the owner in an embedded terminal (MGMT-01..04, TD-020) | Implemented; tests pass in the cloud and on the developer desktop; read-only services/logs/connection check passed on `server` and `tvpc`. Owner checked the app ("looks good"). |
 | Alerts (CPU, memory, disk, offline) with desktop notifications, tray icon and close-to-tray, connection check, card reorder/hide, backup export/import (ALRT-01..07) | Implemented; tests pass in the cloud and on the developer desktop. Owner checked the app ("looks good"). |
-| Single-click Overview navigation, 15- and 30-minute history, and streaming Commands output | Implemented and verified with automated Qt, local command, and in-process SSH tests. |
+| Single-click Overview navigation and 15- and 30-minute history | Implemented and verified with automated Qt and history tests. |
+| Command terminal tabs (MGMT-08) | Each confirmed run opens its own tab in Commands. Live output, interactive local input, retained output and exit status, and session cleanup were verified with local PTY and in-process SSH tests. |
 | Remote Files tab (SFTP) | Local and remote panes, drag-and-drop, double-click copies, and a per-machine transfer queue verified with Qt and an in-process SFTP server. |
 
 ## Outstanding
@@ -52,6 +53,7 @@ None open. Risks in [`development/KNOWN_ISSUES.md`](development/KNOWN_ISSUES.md)
 
 ## Recent changes
 
+- 2026-12-10 — Added embedded terminal tabs for custom and saved commands (MGMT-08).
 - 2026-12-10 — Added two-pane SFTP browsing and queued transfers. The owner reported that their checks of the previous update looked fine.
 - 2026-12-10 — Implemented the four developer notes and archived them as N-005 to N-008.
 - 2026-11-28: Phase 7 packaging: `scripts/install.sh`, menu entry, `ssh-panel-update`; version 0.1.0 installed on the desktop.

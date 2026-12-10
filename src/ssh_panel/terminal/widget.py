@@ -28,19 +28,27 @@ def terminal_available() -> bool:
 
 
 class TerminalSession(QWidget):
-    """A terminal for one machine. After the shell or ssh exits, offers Reconnect."""
+    """A terminal for one machine, with optional retained output after exit."""
 
     title_changed = Signal(str)
     ended = Signal()
 
     def __init__(
-        self, machine: Machine, parent=None, script: str | None = None, title: str = ""
+        self,
+        machine: Machine,
+        parent=None,
+        script: str | None = None,
+        title: str = "",
+        *,
+        retain_output: bool = False,
     ) -> None:
         super().__init__(parent)
         self.machine = machine
         self.script = script  # one-off command session (TD-020) instead of a shell
         self.title = title
+        self.retain_output = retain_output
         self.term = None
+        self._running = False
         self.stack = QStackedWidget()
         self.ended_page = QWidget()
         self.ended_label = QLabel()
@@ -104,6 +112,8 @@ class TerminalSession(QWidget):
         self.term = term
         self.stack.addWidget(term)
         self.stack.setCurrentWidget(term)
+        self._running = True
+        self.paste_action.setEnabled(True)
         term.startShellProgram()
         term.setFocus()
 
@@ -114,13 +124,15 @@ class TerminalSession(QWidget):
         menu.exec(self.term.mapToGlobal(pos))
 
     def _on_finished(self) -> None:
-        if self.script is not None:
-            self._show_ended(f"{self.label}: finished. You can close this tab.", can_retry=True)
-            self.reconnect_button.setText("Run again")
-            self.ended.emit()
-            return
-        what = "Shell" if self.machine.kind is MachineKind.LOCAL else "SSH session"
-        self._show_ended(f"{what} to {self.machine.name} ended.", can_retry=True)
+        self._running = False
+        self.paste_action.setEnabled(False)
+        if not self.retain_output:
+            if self.script is not None:
+                self._show_ended(f"{self.label}: finished. You can close this tab.", can_retry=True)
+                self.reconnect_button.setText("Run again")
+            else:
+                what = "Shell" if self.machine.kind is MachineKind.LOCAL else "SSH session"
+                self._show_ended(f"{what} to {self.machine.name} ended.", can_retry=True)
         self.ended.emit()
 
     def _show_ended(self, text: str, can_retry: bool) -> None:
@@ -131,7 +143,7 @@ class TerminalSession(QWidget):
 
     @property
     def running(self) -> bool:
-        return self.term is not None and self.stack.currentWidget() is self.term
+        return self._running
 
     def copy(self) -> None:
         if self.term is not None:
@@ -147,6 +159,7 @@ class TerminalSession(QWidget):
             self.term.sendText(text)
 
     def close_session(self) -> None:
+        self._running = False
         if self.term is not None:
             self.term.finished.disconnect(self._on_finished)
             self.term.close()

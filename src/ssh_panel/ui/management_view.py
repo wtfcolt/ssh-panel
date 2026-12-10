@@ -8,9 +8,10 @@ sudo in an embedded terminal, where they type the password into sudo (TD-020).
 from __future__ import annotations
 
 import time
+from html import escape
 
 from PySide6.QtCore import QSortFilterProxyModel, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QStandardItem, QStandardItemModel, QTextCursor
+from PySide6.QtGui import QColor, QFont, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -24,11 +25,14 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTableView,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
+from ssh_panel.config import Machine, MachineKind
 from ssh_panel.management import commands as c
+from ssh_panel.terminal.widget import TerminalSession
 from ssh_panel.ui.theme import COLORS
 
 
@@ -36,6 +40,7 @@ def confirm(parent, title: str, text: str, ok: str) -> bool:
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Icon.Warning)
     box.setWindowTitle(title)
+    box.setTextFormat(Qt.TextFormat.PlainText)
     box.setText(text)
     yes = box.addButton(ok, QMessageBox.ButtonRole.AcceptRole)
     box.addButton(QMessageBox.StandardButton.Cancel)
@@ -371,17 +376,16 @@ class LogsView(_Section):
 # ---- custom commands (MGMT-04) ----------------------------------------------------------
 
 
-class CommandsView(_Section):
+class CommandsView(QWidget):
     saved_changed = Signal(list)  # new saved-commands list for the settings
 
-    def __init__(self, machine_id, machine_name, management, parent=None) -> None:
-        super().__init__(machine_id, machine_name, management, parent)
-        if management is not None:
-            management.output.connect(self._on_output)
+    def __init__(self, machine: Machine, parent=None) -> None:
+        super().__init__(parent)
+        self.machine = machine
         self.saved: list[dict] = []
         self.saved_list = QListWidget()
         self.saved_list.itemClicked.connect(self._load_saved)
-        self.saved_list.itemDoubleClicked.connect(lambda _i: self.run())
+        self.saved_list.itemDoubleClicked.connect(self._run_saved)
         save = QPushButton("Save…")
         save.clicked.connect(self._save)
         delete = QPushButton("Delete")
@@ -402,29 +406,23 @@ class CommandsView(_Section):
         self.command.setMaximumHeight(90)
         self.run_button = QPushButton("Run")
         self.run_button.clicked.connect(self.run)
-        self.run_button.setEnabled(management is not None)
-        in_terminal = QPushButton("Run in terminal")
-        in_terminal.setToolTip("For interactive commands or sudo: runs in an embedded terminal")
-        in_terminal.clicked.connect(self.run_in_terminal)
-        self.output = QPlainTextEdit()
-        self.output.setReadOnly(True)
-        self.output.setFont(_mono())
-        self.output.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.info = _muted(QLabel(
-            "Runs once as your SSH user, without a terminal. For sudo or interactive "
-            "commands use Run in terminal."
-        ))  # fmt: skip
+        self.tabs = QTabWidget()
+        self.tabs.setTabsClosable(True)
+        self.tabs.setMovable(True)
+        self.tabs.tabCloseRequested.connect(self.close_tab)
+        self.tabs.hide()
+        self.empty = _muted(QLabel("Run a command to open a terminal here."))
+        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         right = QWidget()
         rv = QVBoxLayout(right)
         rv.setContentsMargins(0, 0, 0, 0)
         rv.addWidget(self.command)
         rb = QHBoxLayout()
         rb.addWidget(self.run_button)
-        rb.addWidget(in_terminal)
         rb.addStretch(1)
         rv.addLayout(rb)
-        rv.addWidget(self.output, 1)
-        rv.addWidget(self.info)
+        rv.addWidget(self.tabs, 1)
+        rv.addWidget(self.empty, 1)
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(left)
         split.addWidget(right)
@@ -445,6 +443,10 @@ class CommandsView(_Section):
         if 0 <= row < len(self.saved):
             self.command.setPlainText(self.saved[row]["command"])
 
+    def _run_saved(self, item: QListWidgetItem) -> None:
+        self._load_saved(item)
+        self.run()
+
     def _save(self) -> None:
         cmd = self.command.toPlainText().strip()
         if not cmd:
@@ -462,44 +464,44 @@ class CommandsView(_Section):
 
     def run(self) -> None:
         cmd = self.command.toPlainText().strip()
-        if not cmd or not self.run_button.isEnabled():
+        if not cmd:
             return
+        user = "your local user" if self.machine.kind is MachineKind.LOCAL else "your SSH user"
         if not confirm(
             self,
             "Run command",
-            f"Run this on {self.machine_name} as your SSH user?\n\n{cmd[:1000]}",
+            f"Run this on {self.machine.name} as {user}?\n\n{cmd[:1000]}",
             "Run",
         ):
             return
-        self.output.setPlainText(f"$ {cmd}\n")
-        self.info.setText("Running…")
-        self.run_button.setEnabled(False)
-        self._track(self.management.run_custom(self.machine_id, cmd, stream=True), cmd)
 
-    def _on_output(self, request_id: int, machine_id: str, text: str) -> None:
-        if machine_id != self.machine_id or request_id not in self._requests:
-            return
-        scroll = self.output.verticalScrollBar()
-        follow = scroll.value() == scroll.maximum()
-        cursor = self.output.textCursor()
-        cursor.movePosition(QTextCursor.MoveOperation.End)
-        cursor.insertText(text)
-        if follow:
-            scroll.setValue(scroll.maximum())
+        item = self.saved_list.currentItem()
+        label = item.text().strip() if item is not None and item.toolTip().strip() == cmd else cmd
+        label = label.splitlines()[0]
+        if len(label) > 40:
+            label = label[:39] + "…"
+        session = TerminalSession(
+            self.machine,
+            script=c.terminal_script(cmd, wait_for_enter=False),
+            retain_output=True,
+        )
+        index = self.tabs.addTab(session, label.replace("&", "&&"))
+        self.tabs.setTabToolTip(index, f"<pre>{escape(cmd)}</pre>")
+        self.empty.hide()
+        self.tabs.show()
+        self.tabs.setCurrentIndex(index)
+        if session.term is not None:
+            session.term.setFocus()
 
-    def run_in_terminal(self) -> None:
-        cmd = self.command.toPlainText().strip()
-        if cmd:
-            self.terminal_requested.emit(self.machine_id, c.terminal_script(cmd), "command")
+    def close_tab(self, index: int) -> None:
+        session = self.tabs.widget(index)
+        session.close_session()
+        self.tabs.removeTab(index)
+        session.deleteLater()
+        if not self.tabs.count():
+            self.tabs.hide()
+            self.empty.show()
 
-    def handle_result(self, cmd, payload) -> None:
-        self.run_button.setEnabled(True)
-        if isinstance(payload, str):
-            self.info.setText(payload)
-            return
-        status = f"Finished with exit status {payload.exit_status}."
-        if "sudo" in cmd:
-            output = self.output.toPlainText()[len(cmd) + 3 :]
-            if "terminal is required" in output or "password is required" in output:
-                status += " sudo needs a terminal for the password: use Run in terminal."
-        self.info.setText(status)
+    def close_all(self) -> None:
+        while self.tabs.count():
+            self.close_tab(0)

@@ -266,9 +266,9 @@ class MachineView(QWidget):
         name = state.machine.name
         self.services = ServicesView(self.machine_id, name, management)
         self.logs = LogsView(self.machine_id, name, management)
-        self.commands = CommandsView(self.machine_id, name, management)
+        self.commands = CommandsView(state.machine)
         self.services.logs_requested.connect(self._show_unit_logs)
-        for section in (self.services, self.logs, self.commands):
+        for section in (self.services, self.logs):
             section.terminal_requested.connect(self.terminal_script_requested)
         self.sections = QTabWidget()
         self.sections.addTab(self.history, "History")

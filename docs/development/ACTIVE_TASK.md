@@ -1,6 +1,6 @@
 # Active Task
 
-**No implementation task in progress.** The two-pane Files view is in `ui/files_view.py` and the per-machine queue is in `ui/transfer_queue.py`. Both passed Qt and in-process SFTP checks.
+**No implementation task in progress.** MGMT-08 is complete. Command terminal tabs in `ui/management_view.py` passed local PTY and in-process SSH checks. The two-pane Files view and per-machine transfer queue passed Qt and in-process SFTP checks.
 
 PHASE-07 / M-7 packaging completed 2026-11-28. The owner verified the installed menu entry and updater on the developer desktop.
 

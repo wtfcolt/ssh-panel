@@ -284,14 +284,15 @@ def sudo_argv(argv: list[str]) -> list[str]:
     return ["sudo", "--", *argv]
 
 
-def terminal_script(argv_or_command: list[str] | str) -> str:
-    """Script for a one-off terminal session that shows the exit status and waits."""
+def terminal_script(argv_or_command: list[str] | str, *, wait_for_enter: bool = True) -> str:
+    """Report the command exit status, optionally pausing before the terminal exits."""
     cmd = argv_or_command if isinstance(argv_or_command, str) else shlex.join(argv_or_command)
+    pause = " Press Enter to close." if wait_for_enter else ""
+    read = "read _ignored\n" if wait_for_enter else ""
     return (
-        # A subshell, so an "exit" in the command still reaches the summary below.
-        f"(\n{cmd}\n)\n"
+        # Parse the command separately so explicit exits and syntax errors reach the summary.
+        f"sh -c {shlex.quote(cmd)}\n"
         "s=$?\n"
-        "printf '\\n[ssh-panel] Finished with exit status %s. Press Enter to close.\\n' \"$s\"\n"
-        "read _ignored\n"
-        "exit $s\n"
+        f"printf '\\n[ssh-panel] Finished with exit status %s.{pause}\\n' \"$s\"\n"
+        f"{read}exit $s\n"
     )

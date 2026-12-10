@@ -207,6 +207,7 @@ class MainWindow(QMainWindow):
     def _close_view(self, machine_id: str) -> None:
         view = self.views.pop(machine_id, None)
         if view is not None:
+            view.commands.close_all()
             self.tabs.removeTab(self.tabs.indexOf(view))
             view.deleteLater()
 
@@ -552,6 +553,8 @@ class MainWindow(QMainWindow):
                 )
             return
         self.terminals.close_all()
+        for view in self.views.values():
+            view.commands.close_all()
         if self.service is not None:
             self.service.stop()
         if self.history is not None:

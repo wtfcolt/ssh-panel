@@ -102,6 +102,7 @@ The notes say "Investigate adding" for this whole section.
 | FR-MGMT-08 | Display stdout and stderr in the Commands pane as output arrives from a running command. | Confirmed |
 | FR-MGMT-09 | Browse remote directories and upload and download files over SFTP as the configured SSH user. | Confirmed |
 | FR-MGMT-10 | Show local and remote directories side by side with parent navigation. Queue file copies between panes by dragging or double-clicking. | Confirmed |
+| FR-MGMT-11 | Use a single Run action for custom and saved commands. Open each run in its own embedded terminal tab in the lower part of the machine's Commands pane, with live output and interactive input. | Confirmed (N-009, MGMT-08) |
 
 ### Historical monitoring and alerts (FR-HIST, FR-ALRT), to investigate
 

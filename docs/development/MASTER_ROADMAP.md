@@ -135,6 +135,7 @@ The central plan for ssh-panel. Phases follow the "Initial Development Roadmap" 
 | MGMT-05 | Stream custom command output in the Commands pane | Completed 2026-12-10 (local and in-process SSH tests) | MGMT-04 | FR-MGMT-08 |
 | MGMT-06 | Browse and transfer individual files over SFTP | Completed 2026-12-10 (in-process SFTP round trip) | FND-05, remote SFTP subsystem | FR-MGMT-09 |
 | MGMT-07 | Add a two-pane file browser, parent buttons, drag-and-drop, double-click transfers, and a queue | Completed 2026-12-10 (Qt and in-process SFTP tests) | MGMT-06 | FR-MGMT-10 |
+| MGMT-08 | Replace the Commands output area with one embedded terminal tab per custom or saved command run and one Run action | Completed 2026-12-10 (local PTY and in-process SSH tests) | MGMT-04/05, TERM-01/02, TD-020 | FR-MGMT-07/08/11 |
 
 ## Future / deferred
 

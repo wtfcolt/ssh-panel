@@ -9,7 +9,7 @@ Phase 1 foundation only. Verified by the automated tests (see `docs/testing/TEST
 | `ssh_panel.config` | `Machine` model (local or ssh; alias or explicit host/port/user/key path), validation, refusal of secret fields, JSON store with atomic writes (0600), XDG paths |
 | `ssh_panel.connections` | `SSHConnection` (asyncssh; key/agent auth only, passphrase in memory only, typed errors, command timeouts, connection-lost detection), `HostKeyStore` (known_hosts checking, unknown vs changed key, accepted keys appended, hashed, to `~/.ssh/known_hosts`), `Backoff`, `keep_connected()` reconnect loop |
 | `ssh_panel.monitoring` | `parsers.py` (shared /proc, df, ps, os-release parsing), `script.py` (read-only remote scripts), `collectors.py` (LocalCollector, SSHCollector), `service.py` (MonitorService: background thread, asyncio task per machine, Qt signals), `models.py` |
-| `ssh_panel.management` | Custom commands stream combined output from the worker to the Commands pane. File operations use an SFTP channel on the authenticated SSH connection. Transfers stage data at the destination before publishing the file and preserve existing destination files. |
+| `ssh_panel.management` | Builds management scripts and the exit-status wrapper for command terminals. File operations use an SFTP channel on the authenticated SSH connection. Transfers stage data at the destination before publishing the file and preserve existing destination files. |
 | `ssh_panel.ui` | Dark theme; main window with Overview dashboard cards and one tab per machine (system info, resources, Storage, Network, Processes); Manage machines dialog; host-key review and passphrase prompts; SSH setup guide |
 | `ssh_panel.app` | Entry point; a broken config file is shown in the window, not overwritten |
 
@@ -101,6 +101,12 @@ Proposed 2026-11-28 from research RES-01..04 and **approved by the owner on 2026
 - The GUI thread never does I/O. It receives immutable `Snapshot` objects through a Qt signal and renders them.
 - The local collector reads `/proc` in-process (0.05 ms) on the worker loop; it never uses SSH (FR-MON-01).
 - Terminals run in their own PTY processes managed by QTermWidget, independent of the monitoring connection, so a terminal and monitoring can fail separately.
+
+### Command terminal tabs
+
+Each confirmed custom or saved command run opens its own `TerminalSession` in the machine's Commands pane (MGMT-08, TD-020). Local runs use a local shell. Remote runs use system SSH with a remote PTY (TD-013, TD-017), independently of the monitoring connection.
+
+The terminal displays live output and accepts input while the command runs. The wrapper prints the command's exit status, and the terminal keeps its output visible after the shell or SSH process exits. Closing the tab disposes of the session. Machine removal and application quit close the corresponding command tabs.
 
 ### Components and Python packages
 

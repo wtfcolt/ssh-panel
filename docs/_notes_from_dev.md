@@ -88,9 +88,6 @@ Answer inline under any item (a word or two is fine). Items come from N-002 sect
 - **Research update (RES-01, RES-02, 2026-11-28):** Monitored machines only need `/proc`, `sh`, and `df`, so almost any modern Linux works. The desktop needs glibc 2.34+ (for example Ubuntu 22.04+, Debian 12+, Fedora 35+) and Python 3.11+ for the current PySide6 and terminal wheels. Working assumption until you answer: your desktop meets that.
 - **Found on your machines (2026-11-28, read-only check):** desktop Linux Mint 22.3 (Ubuntu noble base, Python 3.12.3); `server` Ubuntu 26.04.1 LTS, kernel 7.0.0-38; `tvpc` Linux Mint 22.3, kernel 7.0.0-42. All three have systemd (relevant to Q-05). Still needed: confirm that supporting exactly these is enough.
 
-### Q-02: How should remote metrics be retrieved efficiently? (researched, approve with FND-01)
-- [RES-02](research/RES-02-remote-metrics.md): one batched `sh -s` script per poll over a persistent connection, reading `/proc` and `df`. Measured about 12 ms of remote CPU and 4 KB per poll; at a 2 s interval about 0.6 % of one core. Part of the FND-01 proposal (TD-014).
-
 ### Q-10: Confirm documentation file names (from N-001 vs this inbox's header). **NEEDS MY INPUT**
 - **Conflict:** The setup template (N-001) asked for root-level `DEVELOPER_NOTES.md` / `PROCESSED_NOTES.md` and `docs/CURRENT_STATE.md`. This inbox's header uses `docs/_notes_from_dev.md`, `docs/_notes_processed.md`, and `CURRENT_STATUS.md`.
 - **What was done:** Kept this inbox's names, since the file already existed and the template says to adapt to existing structure (TD-011, proposed). Say if you want the template's names instead; renaming is quick.
