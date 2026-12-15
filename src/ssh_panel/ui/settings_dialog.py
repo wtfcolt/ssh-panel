@@ -43,12 +43,19 @@ class SettingsDialog(QDialog):
         self.quarter = spin(settings.history_quarter_days, 1, 3650, " days")
         self.terminal = QLineEdit(settings.external_terminal)
         self.terminal.setPlaceholderText("Automatic (x-terminal-emulator, gnome-terminal, …)")
+        self.ssh_keepalive = QCheckBox("Keep SSH terminal sessions active")
+        self.ssh_keepalive.setChecked(settings.ssh_keepalive)
+        self.ssh_keepalive.setToolTip(
+            "Send SSH keepalives and disable client-side idle expiry for new connections. "
+            "The server or remote shell can still end a session."
+        )
         form = QFormLayout()
         form.addRow("Poll every", self.interval)
         form.addRow("Keep every sample for", self.raw)
         form.addRow("Keep 1-minute averages for", self.minute)
         form.addRow("Keep 15-minute averages for", self.quarter)
         form.addRow("External terminal command", self.terminal)
+        form.addRow("SSH terminals", self.ssh_keepalive)
         self.close_to_tray = QCheckBox("Closing the window keeps monitoring in the system tray")
         self.close_to_tray.setChecked(settings.close_to_tray)
         form.addRow("Window", self.close_to_tray)
@@ -106,6 +113,7 @@ class SettingsDialog(QDialog):
             history_minute_days=self.minute.value(),
             history_quarter_days=self.quarter.value(),
             external_terminal=self.terminal.text().strip(),
+            ssh_keepalive=self.ssh_keepalive.isChecked(),
             close_to_tray=self.close_to_tray.isChecked(),
             alerts_enabled=self.alerts_enabled.isChecked(),
             alert_cpu_pct=self.cpu_pct.value(),

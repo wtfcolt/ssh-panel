@@ -41,12 +41,14 @@ class TerminalSession(QWidget):
         title: str = "",
         *,
         retain_output: bool = False,
+        ssh_keepalive: bool = False,
     ) -> None:
         super().__init__(parent)
         self.machine = machine
         self.script = script  # one-off command session (TD-020) instead of a shell
         self.title = title
         self.retain_output = retain_output
+        self.ssh_keepalive = ssh_keepalive
         self.term = None
         self._running = False
         self.stack = QStackedWidget()
@@ -95,7 +97,7 @@ class TerminalSession(QWidget):
         if self.term is not None:
             self.stack.removeWidget(self.term)
             self.term.deleteLater()
-        program, args = session_command(self.machine, self.script)
+        program, args = session_command(self.machine, self.script, ssh_keepalive=self.ssh_keepalive)
         term = QTermWidget(0)  # 0: do not start a shell before we configure it
         term.setColorScheme(COLOR_SCHEME)
         font = QFont("Monospace")

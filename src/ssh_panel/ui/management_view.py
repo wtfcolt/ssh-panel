@@ -382,6 +382,7 @@ class CommandsView(QWidget):
     def __init__(self, machine: Machine, parent=None) -> None:
         super().__init__(parent)
         self.machine = machine
+        self.ssh_keepalive = False
         self.saved: list[dict] = []
         self.saved_list = QListWidget()
         self.saved_list.itemClicked.connect(self._load_saved)
@@ -484,6 +485,7 @@ class CommandsView(QWidget):
             self.machine,
             script=c.terminal_script(cmd, wait_for_enter=False),
             retain_output=True,
+            ssh_keepalive=self.ssh_keepalive,
         )
         index = self.tabs.addTab(session, label.replace("&", "&&"))
         self.tabs.setTabToolTip(index, f"<pre>{escape(cmd)}</pre>")

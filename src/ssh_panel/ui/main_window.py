@@ -91,6 +91,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.overview, "Overview")
         self.terminals = TerminalPage()
         self.terminals.external_command = self.settings.external_terminal
+        self.terminals.ssh_keepalive = self.settings.ssh_keepalive
         self.tabs.addTab(self.terminals, "Terminals")
         self.setCentralWidget(self.tabs)
 
@@ -196,6 +197,7 @@ class MainWindow(QMainWindow):
             view.terminal_script_requested.connect(self.open_terminal_script)
             view.diagnose_requested.connect(self.diagnose)
             view.commands.set_saved(self.settings.saved_commands)
+            view.commands.ssh_keepalive = self.settings.ssh_keepalive
             view.commands.saved_changed.connect(self.set_saved_commands)
             view.history.series_requested.connect(self._request_series)
             view.history.disks_requested.connect(self._request_disks)
@@ -275,6 +277,11 @@ class MainWindow(QMainWindow):
     def _apply_settings(self, settings: AppSettings) -> None:
         self.settings = settings
         self.terminals.external_command = self.settings.external_terminal
+        self.terminals.ssh_keepalive = settings.ssh_keepalive
+        for session in self.terminals.sessions():
+            session.ssh_keepalive = settings.ssh_keepalive
+        for view in self.views.values():
+            view.commands.ssh_keepalive = settings.ssh_keepalive
         if self.service is not None:
             self.service.interval = self.settings.poll_interval_s
         if self.history is not None:

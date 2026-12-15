@@ -41,8 +41,10 @@ def ssh_args(machine: Machine) -> list[str]:
     return [*args, "--", machine.host]
 
 
-def session_command(machine: Machine, script: str | None = None) -> tuple[str, list[str]]:
-    """(program, args) for an embedded session.
+def session_command(
+    machine: Machine, script: str | None = None, *, ssh_keepalive: bool = False
+) -> tuple[str, list[str]]:
+    """(program, args) for a terminal session.
 
     Without ``script``: the user's login shell (local) or ``ssh host``. With ``script``:
     a one-off session that runs it with ``sh`` (used for actions the user chose to run
@@ -51,7 +53,14 @@ def session_command(machine: Machine, script: str | None = None) -> tuple[str, l
     if machine.kind is MachineKind.LOCAL:
         return (user_shell(), []) if script is None else ("/bin/sh", ["-c", script])
     ssh = shutil.which("ssh") or "ssh"
+    args = ssh_args(machine)
+    if ssh_keepalive:
+        args[:0] = [
+            "-o", "ServerAliveInterval=30",
+            "-o", "IgnoreUnknown=ChannelTimeout",  # Older OpenSSH clients lack ChannelTimeout.
+            "-o", "ChannelTimeout=none",
+        ]  # fmt: skip
     if script is None:
-        return ssh, ssh_args(machine)
+        return ssh, args
     # -t: sudo needs a terminal to ask for the password.
-    return ssh, ["-t", *ssh_args(machine), "sh -c " + shlex.quote(script)]
+    return ssh, ["-t", *args, "sh -c " + shlex.quote(script)]

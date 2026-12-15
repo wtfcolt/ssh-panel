@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent, QObject, QTimer, Signal
+from PySide6.QtCore import QBuffer, QEvent, QIODevice, QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config import Machine, MachineKind
@@ -623,11 +623,45 @@ def test_command_tabs_run_independently_and_keep_output(qapp, monkeypatch):
     assert commands.tabs.count() == 0 and not commands.empty.isHidden()
 
 
+@pytest.mark.skipif(not terminal_available(), reason="QTermWidget missing")
+def test_stopping_a_command_monitor_keeps_terminal_and_output(qapp, monkeypatch):
+    from ssh_panel.ui import management_view
+
+    monkeypatch.setattr(management_view, "confirm", lambda *a: True)
+    view = management_view.CommandsView(LOCAL)
+    view.resize(900, 500)
+    view.show()
+    try:
+        view.command.setPlainText("while :; do printf 'monitor tick\\n'; sleep 0.1; done")
+        view.run_button.click()
+        session = view.tabs.currentWidget()
+        output = []
+        session.term.receivedData.connect(output.append)
+        assert pump(qapp, lambda: "".join(output).count("monitor tick") >= 2, timeout=5)
+        assert session.running and session.term.isVisible()
+
+        session.send_text("\x03")  # Ctrl+C
+        assert pump(qapp, lambda: not session.running, timeout=5)
+        assert view.tabs.currentWidget() is session
+        assert session.term.isVisible()
+        history = QBuffer()
+        assert history.open(QIODevice.OpenModeFlag.WriteOnly)
+        session.term.saveHistory(history)
+        retained_output = bytes(history.data())
+        assert b"monitor tick" in retained_output
+        assert b"Finished with exit status 130" in retained_output
+    finally:
+        view.close_all()
+        view.close()
+        qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 @pytest.mark.skipif(
     not terminal_available() or not shutil.which("ssh"), reason="Requires a terminal and ssh"
 )
 def test_command_tab_runs_over_system_ssh(qapp, monkeypatch, ssh_env, tmp_path):  # noqa: F811
     from ssh_panel.ui import management_view
+    from ssh_panel.ui.main_window import MainWindow
 
     ssh = tmp_path / "ssh"
     known_hosts = f"UserKnownHostsFile={ssh_env['kh']}"
@@ -642,12 +676,18 @@ def test_command_tab_runs_over_system_ssh(qapp, monkeypatch, ssh_env, tmp_path):
     async def run():
         async with ssh_server(ssh_env["tmp"], [ssh_env["key"]]) as server:
             ssh_env["kh"].write_text(known_hosts_line(server.port, server.host_key))
-            view = management_view.CommandsView(ssh_machine(ssh_env, server.port))
-            view.show()
+            machine = ssh_machine(ssh_env, server.port)
+            window = MainWindow([machine], settings=AppSettings(ssh_keepalive=True))
+            window.show()
+            window.open_machine(machine.id)
+            machine_view = window.views[machine.id]
+            view = machine_view.commands
+            machine_view.sections.setCurrentWidget(view)
             try:
                 view.command.setPlainText("printf 'remote-output\\n'; exit 4")
                 view.run_button.click()
                 session = view.tabs.currentWidget()
+                assert session.ssh_keepalive
                 output = []
                 session.term.receivedData.connect(output.append)
                 while session.running:
@@ -658,8 +698,8 @@ def test_command_tab_runs_over_system_ssh(qapp, monkeypatch, ssh_env, tmp_path):
                 assert "exit status 4" in "".join(output)
                 assert session.stack.currentWidget() is session.term
             finally:
-                view.close_all()
-                view.close()
+                window.close()
+                qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
     asyncio.run(asyncio.wait_for(run(), timeout=10))
 

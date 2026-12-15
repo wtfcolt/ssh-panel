@@ -290,6 +290,9 @@ def terminal_script(argv_or_command: list[str] | str, *, wait_for_enter: bool = 
     pause = " Press Enter to close." if wait_for_enter else ""
     read = "read _ignored\n" if wait_for_enter else ""
     return (
+        # The foreground command still receives Ctrl+C. Keep the reporting shell alive
+        # so it can show the exit status after the command restores the terminal screen.
+        "trap ':' INT\n"
         # Parse the command separately so explicit exits and syntax errors reach the summary.
         f"sh -c {shlex.quote(cmd)}\n"
         "s=$?\n"

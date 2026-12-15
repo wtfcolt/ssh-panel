@@ -32,6 +32,7 @@ class AppSettings:
     close_to_tray: bool = True
     card_order: list[str] = field(default_factory=list)  # machine ids
     hidden_cards: list[str] = field(default_factory=list)
+    ssh_keepalive: bool = False
 
     def validate(self) -> None:
         if not 1 <= self.poll_interval_s <= 300:

@@ -7,6 +7,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from ssh_panel.config import Machine, MachineKind
+from ssh_panel.config.settings import AppSettings, SettingsStore
 from ssh_panel.terminal import external
 from ssh_panel.terminal.commands import session_command, ssh_args
 from ssh_panel.terminal.widget import TerminalSession, terminal_available
@@ -52,7 +53,30 @@ def test_ssh_args_never_add_remote_command_or_sudo():
 
 def test_local_session_uses_login_shell(monkeypatch):
     monkeypatch.setenv("SHELL", "/bin/sh")
-    assert session_command(Machine(name="L", kind=MachineKind.LOCAL)) == ("/bin/sh", [])
+    machine = Machine(name="L", kind=MachineKind.LOCAL)
+    assert session_command(machine, ssh_keepalive=True) == ("/bin/sh", [])
+
+
+def test_ssh_keepalive_is_opt_in_and_applies_to_terminal_launches(tmp_path):
+    store = SettingsStore(tmp_path / "settings.json")
+    assert not store.load().ssh_keepalive
+    store.save(AppSettings(ssh_keepalive=True))
+    keepalive = store.load().ssh_keepalive
+    assert keepalive
+
+    machine = Machine(name="S", host="server")
+    _, default_args = session_command(machine)
+    assert default_args == ["--", "server"]
+    _, args = session_command(machine, ssh_keepalive=keepalive)
+    assert args == [
+        "-o", "ServerAliveInterval=30",
+        "-o", "IgnoreUnknown=ChannelTimeout",
+        "-o", "ChannelTimeout=none",
+        "--", "server",
+    ]  # fmt: skip
+    _, command_args = session_command(machine, "true", ssh_keepalive=keepalive)
+    assert command_args == ["-t", *args, "sh -c true"]
+    assert external.external_command(machine, "konsole -e", ssh_keepalive=keepalive)[3:] == args
 
 
 def test_external_command_prefers_setting_then_known_terminals(monkeypatch):

@@ -44,6 +44,8 @@ Management is in each machine's tab: **End process…** on the Processes tab, an
 
 In **Commands**, choose **Run** to open an interactive terminal tab beneath the editor. Each custom or saved command run gets its own tab with live output and scrollback. Its output and exit status remain visible until you close the tab.
 
+ssh-panel has no terminal idle timer. For remote terminals, enable **Keep SSH terminal sessions active** under **Machines → Settings** to send SSH keepalives and disable client-side idle expiry on new connections. Server and shell timeouts still apply.
+
 On a remote machine, **Files** shows local folders on the left and remote folders on the right. Use **..** to go up a directory and double-click folders to open them. Double-click a file to copy it to the directory open on the other side, or select several files and drag them to the opposite pane or onto a destination folder. The queue runs one transfer at a time per machine. You can pause the queue or remove waiting files. The server needs its SFTP subsystem enabled. Transfers preserve existing files at the destination.
 
 Alerts (CPU above 90 % for 5 minutes, memory or any disk above 90 %, offline for over 60 s) appear as desktop notifications and on the overview cards; change them in Settings. Closing the window keeps ssh-panel monitoring in the system tray; use **Quit** to exit. **Machines → Export/Import backup** saves or restores machines and settings (never secrets).

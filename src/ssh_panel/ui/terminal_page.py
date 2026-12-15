@@ -29,6 +29,7 @@ class TerminalPage(QWidget):
         super().__init__(parent)
         self.machines: list[Machine] = []
         self.external_command = ""  # user setting; empty means auto-detect
+        self.ssh_keepalive = False
         self.picker = QComboBox()
         self.picker.setMinimumWidth(220)
         new = QPushButton("New terminal")
@@ -90,7 +91,9 @@ class TerminalPage(QWidget):
     ) -> TerminalSession | None:
         if machine is None:
             return None
-        session = TerminalSession(machine, script=script, title=title)
+        session = TerminalSession(
+            machine, script=script, title=title, ssh_keepalive=self.ssh_keepalive
+        )
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(session)
         index = self.tabs.addTab(splitter, session.label)
@@ -104,7 +107,7 @@ class TerminalPage(QWidget):
         machine = self._picked()
         if not isinstance(splitter, QSplitter) or machine is None:
             return self.open_session(machine)
-        session = TerminalSession(machine)
+        session = TerminalSession(machine, ssh_keepalive=self.ssh_keepalive)
         splitter.addWidget(session)
         labels = [splitter.widget(i).label for i in range(splitter.count())]
         self.tabs.setTabText(self.tabs.currentIndex(), " | ".join(labels))
@@ -122,7 +125,7 @@ class TerminalPage(QWidget):
         if machine is None:
             return
         try:
-            open_external(machine, self.external_command)
+            open_external(machine, self.external_command, ssh_keepalive=self.ssh_keepalive)
         except NoTerminalFound as exc:
             QMessageBox.warning(self, "External terminal", str(exc))
 

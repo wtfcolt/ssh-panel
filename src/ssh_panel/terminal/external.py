@@ -31,12 +31,14 @@ class NoTerminalFound(RuntimeError):
     pass
 
 
-def external_command(machine: Machine, preferred: str = "") -> list[str]:
+def external_command(
+    machine: Machine, preferred: str = "", *, ssh_keepalive: bool = False
+) -> list[str]:
     """The full argv to launch, e.g. ``['x-terminal-emulator', '-e', 'ssh', '--', 'server']``.
 
     ``preferred`` is a user setting such as ``"konsole -e"`` (the command is appended).
     """
-    program, args = session_command(machine)
+    program, args = session_command(machine, ssh_keepalive=ssh_keepalive)
     if preferred.strip():
         return [*shlex.split(preferred), program, *args]
     for exe, prefix in KNOWN_TERMINALS:
@@ -48,8 +50,10 @@ def external_command(machine: Machine, preferred: str = "") -> list[str]:
     )
 
 
-def open_external(machine: Machine, preferred: str = "") -> list[str]:
-    argv = external_command(machine, preferred)
+def open_external(
+    machine: Machine, preferred: str = "", *, ssh_keepalive: bool = False
+) -> list[str]:
+    argv = external_command(machine, preferred, ssh_keepalive=ssh_keepalive)
     ok, _pid = QProcess.startDetached(argv[0], argv[1:])
     if not ok:
         raise NoTerminalFound(f"Could not start {argv[0]}")
